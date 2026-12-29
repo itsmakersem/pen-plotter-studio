@@ -32,6 +32,16 @@ window.PLOTTER_CONFIG = {
   cornerMode: "lift",
   cornerAngle: 45,
 
+  // Several pen colours: "files" makes one file per colour, "pause" makes one file with pauses
+  multicolor: false,
+  colorMode: "files",
+  pens: [                 // drawn in this order; n is an optional name
+    { id: 1, c: "#17181c", n: "" },
+    { id: 2, c: "#d3222a", n: "" },
+    { id: 3, c: "#1f4fd8", n: "" },
+    { id: 4, c: "#13803c", n: "" }
+  ],
+
   // Music at the end (steps per mm come from M92 in Marlin)
   music: true,
   stepsX: 80,

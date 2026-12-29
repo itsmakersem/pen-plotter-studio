@@ -12,6 +12,7 @@ Turn drawings, photos, text and generative art into G-code for a DIY pen plotter
 - **Import** PNG, JPG and SVG, with 14 ways to turn an image into lines
 - **Write** with single-line plotter fonts, or scan your own handwriting and use it as a font
 - **Generate art** with 15 generators, including flow fields, mazes, spirographs and circle packing
+- **Several colours:** give every object its own pen, or split a coloured SVG or photo over your pens. You get one G-code file per colour, or one file that pauses for each swap
 - **Sharp corners:** stop or lift the pen at every corner, with a built-in test sheet to compare
 - **Preview** every pen movement before you plot, with zoom, simulation and a time estimate
 - **Play a tune** on the stepper motors when the drawing is finished
@@ -35,6 +36,15 @@ The default values belong to one specific plotter and may not suit yours. Wrong 
 - Stay next to the plotter and keep your hand near the power switch.
 
 <img src="docs/settings.png" alt="The settings folders, with the language choice open" width="300">
+
+### Plot in several colours
+
+1. Switch on **Settings > Colours** and set the pens you have, light colours first.
+2. Pick a colour before you draw, or click an object and choose its colour.
+3. Click **Download**. You get a numbered file for each colour.
+4. Plot file 1, swap the pen without moving the head, then plot file 2, and so on. Do not switch the plotter off in between.
+
+You can also choose one file that pauses for each swap. Run **Download pause test** first, because not every screen pauses properly.
 
 ## What your plotter needs
 

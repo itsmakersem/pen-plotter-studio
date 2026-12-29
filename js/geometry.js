@@ -56,6 +56,13 @@ function getSettings() {
     musicMotors: document.getElementById('setMusicMotors').value || 'both',
     stepsX: Math.max(1, parseFloat(document.getElementById('setStepsX').value) || 80),
     stepsY: Math.max(1, parseFloat(document.getElementById('setStepsY').value) || 80),
+    multicolor: document.getElementById('setMulticolor').checked,
+    pens: readPens(),
+    colorMode: document.getElementById('setColorMode').value === 'pause' ? 'pause' : 'files',
+    colorPause: document.getElementById('setColorPause').value,
+    colorOwn: document.getElementById('setColorOwn').value,
+    colorHome: document.getElementById('setColorHome').checked,
+    colorBeep: document.getElementById('setColorBeep').checked,
     showTravel: document.getElementById('chkShowTravel').checked
   };
 }
@@ -79,6 +86,7 @@ function drawY(s, my) { return s.invertY ? s.offY - my : my - s.offY; }
 // Machine-instellingen (bed, home, offset, servo, snelheid) onthouden in de browser
 const MACHINE_STORAGE_KEY = 'plotter_machine_settings_v3';
 const MACHINE_IDS = ['setBedX', 'setBedY', 'setHomeX', 'setHomeY', 'setOffX', 'setOffY', 'setServoPin', 'setDelay', 'setPenUp', 'setPenDown', 'setDrawF', 'setTravelF', 'setM400', 'setOptimize', 'setFillOrder', 'setM84', 'setM282', 'setInvertY', 'setG92', 'setMusic', 'setMusicSong', 'setMusicTempo', 'setMusicOctave', 'setMusicMotors', 'setMusicBoost', 'setStepsX', 'setStepsY',
+  'setMulticolor', 'setPens', 'setColorMode', 'setColorPause', 'setColorOwn', 'setColorHome', 'setColorBeep',
   'setMargin', 'setAccelOn', 'setAccelDraw', 'setAccelTravel', 'setCorners', 'setCornerMode', 'setCornerAngle', 'setCornerSpace', 'setCornerDwell', 'setCornerUpMs', 'setCornerDownMs', 'setCornerLift', 'setCornerOver', 'setCornerSlow', 'setCornerSlowMm', 'setCornerFill', 'setPasses', 'setBridge', 'setMinPath', 'setStartCode', 'setEndCode'];
 let machineSaveTimer = null;
 function scheduleSaveMachineSettings() {
@@ -105,7 +113,7 @@ const cfgKey = (id) => id.charAt(3).toLowerCase() + id.slice(4);          // set
     else if (el.tagName === 'SELECT') {
       const o = [...el.options].find(x => x.value === String(v));
       if (o) { for (const x of el.options) x.defaultSelected = x === o; el.value = o.value; }
-    } else { el.defaultValue = String(v); el.value = String(v); }
+    } else { const t = typeof v === 'object' ? JSON.stringify(v) : String(v); el.defaultValue = t; el.value = t; }
   }
 })();
 function buildConfigFile() {
@@ -113,6 +121,7 @@ function buildConfigFile() {
   for (const id of MACHINE_IDS) {
     const el = document.getElementById(id);
     if (!el || (id === 'setMusicSong' && !Object.prototype.hasOwnProperty.call(MUSIC_SONGS, el.value))) continue;
+    if (id === 'setPens') { o.pens = readPens(); continue; }
     o[cfgKey(id)] = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') && el.value !== '' ? Number(el.value) : el.value;
   }
   return '// Pen Plotter Studio: default settings for this plotter.\n// Put this file next to index.html.\nwindow.PLOTTER_CONFIG = ' + JSON.stringify(o, null, 2) + ';\n';
@@ -132,10 +141,15 @@ function buildConfigFile() {
 function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 // Vul-/arceerlijnen krijgen een markering (_fill) zodat de volgorde omtrek ↔ vulling instelbaar is
 function markFill(p) { if (p) p._fill = true; return p; }
-function keepFill(src, dst) { if (src && src._fill && dst) dst._fill = true; return dst; }
+function keepFill(src, dst) { if (src && dst) { if (src._fill) dst._fill = true; if (src._pen) dst._pen = src._pen; } return dst; }
 function mapPathsKeepFill(paths, fn) { return paths.map((p, i) => keepFill(p, fn(p, i))); }
 // Omtrek en vulling apart samenvoegen (anders raken ze aan elkaar vast)
 function joinPathsByRole(paths, tol) {
+  if (paths.some(p => p._pen)) {                         // elke kleur apart samenvoegen
+    const byPen = new Map();
+    for (const p of paths) { if (!byPen.has(p._pen)) byPen.set(p._pen, []); byPen.get(p._pen).push(p); }
+    return [...byPen].flatMap(([pen, list]) => joinPathsByRole(list.map(p => { p._pen = undefined; return p; }), tol).map(p => { p._pen = pen; return p; }));
+  }
   const outl = [], fill = [];
   for (const p of paths) (p._fill ? fill : outl).push(p);
   if (!fill.length) return joinPaths(paths, tol);

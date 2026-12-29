@@ -15,11 +15,12 @@ const state = {
   tool: 'select',
   drawnObjects: [],
   selectedObjId: null,
+  activePen: 1,
   mediaPaths: [],
   finalPaths: [],
 
   media: {
-    type: null, name: '', imgEl: null, imgId: 0, svgShapes: [], svgNative: null, _svgKey: null,
+    type: null, name: '', imgEl: null, imgId: 0, pen: null, svgShapes: [], svgNative: null, _svgKey: null,
     x: 20, y: 20, w: 120, h: 90, baseW: 120, aspect: 4 / 3, rotation: 0
   },
 

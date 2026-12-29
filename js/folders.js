@@ -135,13 +135,15 @@ function rebuildPipeline() {
   scheduleSaveMachineSettings();
 
   const objPaths = [];
+  const penOf = s.multicolor ? (pen, path) => { path._pen = penById(s.pens, pen || path._pen).id; return path; } : (pen, path) => path;
   for (const obj of state.drawnObjects) {
-    objPaths.push(...objectToWorldPaths(obj));
+    objPaths.push(...objectToWorldPaths(obj).map(p => penOf(obj.pen, p)));
   }
 
   const mg = Math.min(s.margin, s.bedX / 2 - 1, s.bedY / 2 - 1);
   const combined = [];
-  for (const path of objPaths.concat(state.mediaPaths)) {
+  const mediaPaths = s.multicolor ? state.mediaPaths.map(p => penOf(state.media.pen, keepFill(p, p.slice()))) : state.mediaPaths;
+  for (const path of objPaths.concat(mediaPaths)) {
     if (!path || path.length < 2) continue;
     for (const piece of clipPolylineToRect(path, mg, mg, s.bedX - mg, s.bedY - mg)) {
       if (piece.length >= 2 && (!s.minPath || pathLength(piece) >= s.minPath)) combined.push(keepFill(path, piece));
@@ -149,18 +151,26 @@ function rebuildPipeline() {
   }
 
   // Volgorde: eerst omtrek → dan vulling (of andersom, of gemengd)
-  const outlinePaths = combined.filter(p => !p._fill);
-  const fillPaths = combined.filter(p => p._fill);
-  if (s.fillOrder === 'mixed' || !fillPaths.length || !outlinePaths.length) {
-    state.finalPaths = s.optimize ? optimizePaths(combined, { x: 0, y: 0 }) : combined;
-  } else {
+  const homePt = { x: s.homeX - s.offX, y: drawY(s, s.homeY) }; // home in tekeningcoördinaten
+  const originPt = { x: 0, y: 0 };
+  const endOf = (list, start) => list.length ? list[list.length - 1][list[list.length - 1].length - 1] : start;
+  const arrange = (list, start) => {
+    const outlinePaths = list.filter(p => !p._fill);
+    const fillPaths = list.filter(p => p._fill);
+    if (s.fillOrder === 'mixed' || !fillPaths.length || !outlinePaths.length) return s.optimize ? optimizePaths(list, start) : list;
     const [firstGrp, secondGrp] = s.fillOrder === 'fill_first' ? [fillPaths, outlinePaths] : [outlinePaths, fillPaths];
-    if (s.optimize) {
-      const a = optimizePaths(firstGrp, { x: 0, y: 0 });
-      const last = a.length ? a[a.length - 1][a[a.length - 1].length - 1] : { x: 0, y: 0 };
-      state.finalPaths = a.concat(optimizePaths(secondGrp, last));
-    } else {
-      state.finalPaths = firstGrp.concat(secondGrp);
+    if (!s.optimize) return firstGrp.concat(secondGrp);
+    const a = optimizePaths(firstGrp, start);
+    return a.concat(optimizePaths(secondGrp, endOf(a, start)));
+  };
+  if (!s.multicolor) state.finalPaths = arrange(combined, originPt);
+  else {                                                 // per kleur, in de volgorde van de pennen
+    state.finalPaths = [];
+    for (const pen of s.pens) {
+      const list = combined.filter(p => p._pen === pen.id);
+      if (!list.length) continue;
+      const start = !state.finalPaths.length || s.colorMode === 'files' ? originPt : s.colorHome ? homePt : endOf(state.finalPaths, originPt);
+      state.finalPaths = state.finalPaths.concat(arrange(list, start));
     }
   }
 
@@ -169,21 +179,24 @@ function rebuildPipeline() {
   let penCycles = 0, slowDist = 0;
   const segs = [];
   let drawDist = 0, travelDist = 0, cum = 0;
+  let segPen = 0;
   function pushSeg(a, b, isDraw) {
     const len = dist(a, b);
     if (len < 0.001) return;
     cum += len;
     if (isDraw) drawDist += len; else travelDist += len;
-    segs.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, isDraw, len, cum });
+    segs.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, isDraw, len, cum, pen: segPen });
   }
-
-  const homePt = { x: s.homeX - s.offX, y: drawY(s, s.homeY) }; // home in tekeningcoördinaten
-  const originPt = { x: 0, y: 0 };
 
   if (state.finalPaths.length > 0) {
     pushSeg(homePt, originPt, false);
     let curr = originPt;
     for (const st of strokes) {
+      if (st.pen !== segPen) {
+        if (segPen && s.colorMode === 'files') { pushSeg(curr, homePt, false); pushSeg(homePt, originPt, false); curr = originPt; }
+        else if (segPen && s.colorHome) { pushSeg(curr, homePt, false); curr = homePt; }
+        segPen = st.pen;
+      }
       pushSeg(curr, st.pieces[0].pts[0], st.bridge);
       if (!st.bridge) penCycles += 2;
       curr = st.pieces[0].pts[0];
@@ -231,6 +244,7 @@ function rebuildPipeline() {
     offInfo.style.color = '#93c5fd';
   }
   updateFolders(s);
+  updatePenUi(s); updatePenExports(s);
 
   render();
 }
@@ -337,8 +351,13 @@ function render() {
   ctx.save();
   ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.25; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.beginPath();
+  let inkPen = 0;
   for (const path of state.finalPaths) {
     if (path.length < 2) continue;
+    if (s.multicolor && path._pen !== inkPen) {          // de lijnen staan al per kleur bij elkaar
+      ctx.stroke(); ctx.beginPath(); inkPen = path._pen;
+      ctx.strokeStyle = penById(s.pens, inkPen).c; ctx.lineWidth = 1.5;
+    }
     const p0 = mmToPx(path[0].x, path[0].y, s);
     ctx.moveTo(p0.x, p0.y);
     for (let i = 1; i < path.length; i++) {
@@ -362,7 +381,7 @@ function render() {
 
   if (state.isDrawing && state.currentStroke.length >= 2) {
     ctx.save();
-    ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.strokeStyle = s.multicolor ? penById(s.pens, state.activePen).c : '#3b82f6'; ctx.lineWidth = 2; ctx.lineCap = 'round';
     ctx.beginPath();
     const p0 = mmToPx(state.currentStroke[0].x, state.currentStroke[0].y, s);
     ctx.moveTo(p0.x, p0.y);
@@ -410,7 +429,7 @@ function render() {
       ctx.save();
       if (pen.isDraw) {
         ctx.fillStyle = 'rgba(59, 130, 246, 0.28)'; ctx.beginPath(); ctx.arc(pp.x, pp.y, 11, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(pp.x, pp.y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = s.multicolor && pen.pen ? penById(s.pens, pen.pen).c : '#2563eb'; ctx.beginPath(); ctx.arc(pp.x, pp.y, 5, 0, Math.PI * 2); ctx.fill();
       } else {
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.arc(pp.x, pp.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();

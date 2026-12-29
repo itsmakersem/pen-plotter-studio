@@ -76,6 +76,12 @@
         <button type="button" id="btnOpenArtStudio" class="btn-hw-launch btn-art-launch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c4.97 0 9 3.58 9 8 0 2.76-2.24 4-4 4h-1.5a1.5 1.5 0 0 0-1.06 2.56A1.5 1.5 0 0 1 13.5 20H12c-4.97 0-9-4.03-9-9s4.03-8 9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg><span class="launch-text">Generatieve kunst<small>Patronen, spiralen en doolhoven</small></span></button>
       </div>
 
+      <!-- Pen colours -->
+      <div id="penBar" class="pen-bar hidden">
+        <span class="hint" id="penBarFor">Kleur om mee te tekenen</span>
+        <div class="pen-swatches" id="penSwatches"></div>
+      </div>
+
       <!-- Exact Shape Creator Panel (visible for rect / circle / line) -->
       <div id="exactShapePanel" class="subcard hidden">
         <div class="section-title" style="border:none; padding:0;">
@@ -484,6 +490,26 @@
   <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-pen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span class="folder-text"><span class="folder-name">Pen</span><span class="folder-sum" id="sum-pen"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="folder-body" id="fb-pen"><div class="form-grid"><div class="field"><label for="setPenUp">Pen omhoog (S)</label><input type="number" id="setPenUp" value="95" min="0" max="180" class="setting-input" /></div><div class="field"><label for="setPenDown">Pen omlaag (S)</label><input type="number" id="setPenDown" value="65" min="0" max="180" class="setting-input" /></div><div class="field"><label for="setDelay">Wachten na op/neer (ms)</label><input type="number" id="setDelay" value="100" min="0" max="2000" step="10" class="setting-input" /></div><div class="field"><label for="setServoPin">Servo (P)</label><input type="number" id="setServoPin" value="1" min="0" max="10" class="setting-input" /></div></div></div>
 </section>
+<section class="folder" data-folder="color">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-color"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="5.5"/><circle cx="8" cy="15.5" r="5.5"/><circle cx="16" cy="15.5" r="5.5"/></svg><span class="folder-text"><span class="folder-name">Kleuren</span><span class="folder-sum" id="sum-color"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><label class="switch" title="Meerdere kleuren aan of uit"><input type="checkbox" id="setMulticolor" class="setting-input" aria-label="Meerdere kleuren aan of uit" /><i></i></label></div>
+  <div class="folder-body" id="fb-color"><fieldset id="colorOptions">
+    <div class="hint">Kies links een kleur voor je tekent, of klik een object aan en geef het een kleur. Een gekleurde SVG of afbeelding wordt verdeeld over deze pennen.</div>
+    <div class="pen-list" id="penList"></div>
+    <input type="text" id="setPens" class="setting-input hidden" tabindex="-1" aria-hidden="true" value="[{&quot;id&quot;:1,&quot;c&quot;:&quot;#17181c&quot;,&quot;n&quot;:&quot;&quot;},{&quot;id&quot;:2,&quot;c&quot;:&quot;#d3222a&quot;,&quot;n&quot;:&quot;&quot;},{&quot;id&quot;:3,&quot;c&quot;:&quot;#1f4fd8&quot;,&quot;n&quot;:&quot;&quot;},{&quot;id&quot;:4,&quot;c&quot;:&quot;#13803c&quot;,&quot;n&quot;:&quot;&quot;}]" />
+    <button type="button" id="btnAddPen">Pen toevoegen</button>
+    <div class="hint">De plotter tekent van boven naar beneden. Begin met lichte kleuren, dan vlekken donkere pennen niet.</div>
+    <div class="seg"><label><input type="radio" name="colorMode" value="files" checked /><strong>Bestand per kleur</strong><span>Werkt op elke plotter. Wissel de pen en start het volgende bestand.</span></label><label><input type="radio" name="colorMode" value="pause" /><strong>Eén bestand</strong><span>De plotter pauzeert zelf als je van pen moet wisselen.</span></label></div>
+    <select id="setColorMode" class="setting-input hidden" tabindex="-1" aria-hidden="true"><option value="files" selected>files</option><option value="pause">pause</option></select>
+    <div id="colorPauseOptions" class="color-pause hidden">
+      <div class="field"><label for="setColorPause">Pauze-opdracht</label><select id="setColorPause" class="setting-input"><option value="M0" selected>M0: wachten op de knop</option><option value="M25">M25: SD-kaart pauzeren</option><option value="own">Eigen code</option></select></div>
+      <div class="field hidden" id="colorOwnWrap"><label for="setColorOwn">Eigen pauze-code</label><textarea id="setColorOwn" class="setting-input" rows="3" spellcheck="false"></textarea></div>
+      <label class="checkbox-row"><input type="checkbox" id="setColorHome" checked class="setting-input" /> <span>Naar Home rijden om te wisselen</span></label>
+      <label class="checkbox-row"><input type="checkbox" id="setColorBeep" checked class="setting-input" /> <span>Piepje als je moet wisselen (M300)</span></label>
+      <button type="button" id="btnColorTest">Download pauzetest</button>
+      <div class="hint">Niet elk scherm pauzeert goed. Doe eerst de test: de plotter moet stoppen en pas verder gaan als jij dat zegt.</div>
+    </div>
+  </fieldset></div>
+</section>
 <section class="folder" data-folder="speed">
   <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-speed"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/></svg><span class="folder-text"><span class="folder-name">Snelheid</span><span class="folder-sum" id="sum-speed"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="folder-body" id="fb-speed"><div class="form-grid"><div class="field"><label for="setDrawF">Tekenen (mm/min)</label><input type="number" id="setDrawF" value="4500" min="100" max="10000" step="100" class="setting-input" /></div><div class="field"><label for="setTravelF">Verplaatsen (mm/min)</label><input type="number" id="setTravelF" value="5500" min="100" max="15000" step="100" class="setting-input" /></div></div><label class="checkbox-row"><input type="checkbox" id="setAccelOn" class="setting-input" /> <span>Versnelling zelf instellen (M204)</span></label><fieldset id="accelOptions"><div class="form-grid"><div class="field"><label for="setAccelDraw">Tekenen (mm/s²)</label><input type="number" id="setAccelDraw" value="500" min="20" max="10000" step="50" class="setting-input" /></div><div class="field"><label for="setAccelTravel">Verplaatsen (mm/s²)</label><input type="number" id="setAccelTravel" value="1000" min="20" max="10000" step="50" class="setting-input" /></div></div></fieldset><div class="hint">Lager geeft rustigere bewegingen en strakkere lijnen, maar het tekenen duurt langer. Uit = de waarde uit Marlin.</div></div>
@@ -565,8 +591,9 @@
         <div class="field"><label for="gcodeFileName">Bestandsnaam</label><input type="text" id="gcodeFileName" value="tekening" placeholder="Bijv. tekening_1" /></div>
         <button id="btnDownload" class="primary">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download G-code
+          <span id="btnDownloadText">Download G-code</span>
         </button>
+        <div class="pen-exports hidden" id="penExports"></div>
         <div class="form-grid-3"><button id="btnView">Bekijken</button><button id="btnCopy">Kopi&euml;ren</button><button type="button" id="btnBedSvg" title="Bewaar alles wat op het bed staat als SVG">Als SVG</button></div>
       </div>
     </aside>
@@ -618,6 +645,7 @@
         <strong style="font-size:14px;">Marlin G-code</strong>
         <button id="btnCloseModal">Sluiten</button>
       </div>
+      <div class="gcode-tabs no-translate hidden" id="gcodeTabs"></div>
       <div class="modal-body"><pre id="gcodeText"></pre></div>
       <div class="modal-footer">
         <button id="btnModalCopy" class="primary">Kopieer G-code</button>
@@ -1377,6 +1405,7 @@ Mijn Eigen Handschrift 123</textarea>
   <script src="js/state.js"></script>
   <script src="js/music.js"></script>
   <script src="js/geometry.js"></script>
+  <script src="js/colors.js"></script>
   <script src="js/bed.js"></script>
   <script src="js/folders.js"></script>
   <script src="js/tracing.js"></script>

@@ -56,7 +56,7 @@ function loadFile(file) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      state.media.type = 'raster';
+      state.media.type = 'raster'; state.media.pen = null;
       state.media.name = file.name || 'geplakte_afbeelding.png';
       state.media.imgEl = img;
       state.media.imgId = ++mediaImgCounter;
@@ -538,6 +538,7 @@ function parseSvgInitial(svgText, name) {
       hasStroke: !!hasStroke,
       hasFill: !!hasFill,
       evenOdd: cs.fillRule === 'evenodd',
+      strokeCss: cs.stroke, fillCss: cs.fill,
       fillLum: 1 - (1 - lumRaw) * Math.min(1, fillOp)
     });
   });
@@ -562,7 +563,7 @@ function parseSvgInitial(svgText, name) {
   }));
   state.media.svgNative = { w: sw * mmPerUnit, h: sh * mmPerUnit, known: nativeKnown };
   state.media._svgKey = null;
-  state.media.type = 'svg';
+  state.media.pen = null; state.media.type = 'svg';
   state.media.name = name;
   state.media.imgEl = null;
   state.media.rotation = 0;
@@ -1149,7 +1150,7 @@ function fineCenterlines(skel, bin, rad, w, h, P, scale) {
   return out;
 }
 
-function preprocessRaster(m, P) {
+function preprocessRaster(m, P, pens) {
   const img = m.imgEl;
   const isRot = (m.rotation % 180 !== 0);
   const srcW = isRot ? img.height : img.width;
@@ -1170,7 +1171,16 @@ function preprocessRaster(m, P) {
   octx.restore();
 
   const data = octx.getImageData(0, 0, w, h).data;
-  if (fine) return { gray: gaussianBlur(applyTone(inkMap(data, w, h, P.invert), P), w, h, P.blur * (1 + Math.max(0, scale - 1) * 0.35)), w, h, scale };
+  const pre = grayFromPixels(data, w, h, P, fine, scale);
+  if (pens) {
+    const flat = { ...P, invert: false, autoLevels: false, split: true };
+    const layers = splitPixelsByPen(data, w, h, pens, P.invert);
+    if (layers.length) pre.layers = layers.map(l => ({ pen: l.pen, x: l.x, y: l.y, pre: grayFromPixels(l.data, l.w, l.h, flat, fine, scale) }));
+  }
+  return pre;
+}
+function grayFromPixels(data, w, h, P, fine, scale) {
+  if (fine) return { gray: gaussianBlur(applyTone(P.split ? Float32Array.from({ length: w * h }, (_, i) => data[i * 4]) : inkMap(data, w, h, P.invert), P), w, h, P.blur * (1 + Math.max(0, scale - 1) * 0.35)), w, h, scale };
   const gray = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) {
     const a = data[i * 4 + 3] / 255;
@@ -1200,9 +1210,9 @@ function preprocessRaster(m, P) {
 
 function getPreprocessed(m, P) {
   if (m.type !== 'raster' || !m.imgEl) return null;
-  const preKey = [m.imgId, m.rotation, P.res, P.bright, P.contrast, P.gamma, P.blur, P.autoLevels, P.invert, FINE_MODES.includes(P.mode)].join('|');
+  const preKey = [m.imgId, m.rotation, P.res, P.bright, P.contrast, P.gamma, P.blur, P.autoLevels, P.invert, FINE_MODES.includes(P.mode), useOwnColors(m) ? setPensKey() : ''].join('|');
   if (rasterCache.preKey !== preKey) {
-    rasterCache.pre = preprocessRaster(m, P);
+    rasterCache.pre = preprocessRaster(m, P, useOwnColors(m) ? readPens() : null);
     rasterCache.preKey = preKey;
     rasterCache.vecKey = null;
   }
@@ -1681,6 +1691,24 @@ function vectorizeRaster(pre, Wmm, Hmm, P) {
   return { paths: final, preview };
 }
 
+// Kleuren uit het bestand gebruiken: alleen met meerdere kleuren aan en zolang er geen vaste pen gekozen is
+const useOwnColors = (m) => document.getElementById('setMulticolor').checked && !m.pen;
+const setPensKey = () => readPens().map(p => p.id + p.c).join();
+function vectorizeLayers(whole, Wmm, Hmm, P) {
+  const paths = [], mmX = Wmm / (whole.w - 1), mmY = Hmm / (whole.h - 1);
+  const preview = document.createElement('canvas');
+  preview.width = whole.w; preview.height = whole.h;
+  const pc = preview.getContext('2d');
+  pc.fillStyle = '#fff'; pc.fillRect(0, 0, whole.w, whole.h); pc.globalCompositeOperation = 'darken';
+  for (const l of whole.layers) {
+    const res = vectorizeRaster(l.pre, (l.pre.w - 1) * mmX, (l.pre.h - 1) * mmY, P);
+    const dx = l.x * mmX, dy = (whole.h - l.y - l.pre.h) * mmY;
+    for (const p of res.paths) { const q = keepFill(p, p.map(v => ({ x: v.x + dx, y: v.y + dy }))); q._pen = l.pen; paths.push(q); }
+    if (res.preview) pc.drawImage(res.preview, l.x, l.y);
+  }
+  return { paths, preview };
+}
+
 function processMedia() {
   const m = state.media;
   if (!m.type) { state.mediaPaths = []; rebuildPipeline(); return; }
@@ -1694,13 +1722,14 @@ function processMedia() {
     const hatchCross = document.getElementById('svgHatchCross').checked;
     const skipWhite = document.getElementById('svgHatchSkipWhite').checked;
     const doJoin = document.getElementById('svgJoin').checked;
-    const key = [m.name, m.svgShapes.length, m.rotation, m.w.toFixed(3), m.h.toFixed(3), svgTol, drawOutlines, doHatch, hatchSp, hatchAng, hatchCross, skipWhite, doJoin].join('|');
+    const own = useOwnColors(m), pens = readPens();
+    const key = [m.name, m.svgShapes.length, m.rotation, m.w.toFixed(3), m.h.toFixed(3), svgTol, drawOutlines, doHatch, hatchSp, hatchAng, hatchCross, skipWhite, doJoin, own ? setPensKey() : ''].join('|');
 
     if (m._svgKey !== key) {
       const mapPt = (p) => { const { rx, ry } = rotateNormPoint(p.nx, p.ny, m.rotation); return { x: rx * m.w, y: ry * m.h }; };
       let paths = [];
       for (const shp of m.svgShapes) {
-        const polys = shp.subs.map(sub => sub.pts.map(mapPt));
+        const polys = shp.subs.map(sub => sub.pts.map(mapPt)), first = paths.length;
         if (shp.hasStroke) {
           for (const p of polys) paths.push(p);
         } else if (drawOutlines || !doHatch) {
@@ -1710,10 +1739,15 @@ function processMedia() {
             paths.push(p);
           }
         }
+        const lines = paths.length;
         if (doHatch && shp.hasFill && !(skipWhite && shp.fillLum > 0.9)) {
           const closedPolys = polys.filter(p => p.length >= 3);
           paths.push(...hatchPolygonsMm(closedPolys, hatchSp, hatchAng, shp.evenOdd).map(markFill));
           if (hatchCross) paths.push(...hatchPolygonsMm(closedPolys, hatchSp, hatchAng + 90, shp.evenOdd).map(markFill));
+        }
+        if (own) {
+          const linePen = penForCss(shp.hasStroke ? shp.strokeCss : shp.fillCss, pens), fillPen = penForCss(shp.fillCss, pens);
+          for (let k = first; k < paths.length; k++) paths[k]._pen = k < lines ? linePen : fillPen;
         }
       }
       paths = mapPathsKeepFill(paths, p => svgTol > 0 ? simplifyPolyline(p, svgTol) : p).filter(p => p.length >= 2 && pathLength(p) > 1e-4);
@@ -1730,10 +1764,11 @@ function processMedia() {
   if (!m.imgEl) return;
   const P = getRasterParams();
   const pre = getPreprocessed(m, P);
+  if (!pre) return;
   const vecKey = rasterCache.preKey + '|' + [P.mode, P.detail, P.pen, P.fill, P.thresh, P.levels, P.spacing, P.speckle, P.spur, P.simplify, P.minLen, P.smooth, P.join, m.w.toFixed(3), m.h.toFixed(3)].join('|');
   if (rasterCache.vecKey !== vecKey) {
     const t0 = performance.now();
-    const res = vectorizeRaster(pre, m.w, m.h, P);
+    const res = pre.layers ? vectorizeLayers(pre, m.w, m.h, P) : vectorizeRaster(pre, m.w, m.h, P);
     rasterCache.paths = res.paths;
     rasterCache.preview = res.preview;
     rasterCache.vecKey = vecKey;
@@ -1756,7 +1791,7 @@ function getSimPenPos(d) {
   for (const seg of state.simSegs) {
     if (d <= seg.cum) {
       const t = seg.len > 0 ? (d - (seg.cum - seg.len)) / seg.len : 1;
-      return { x: seg.x1 + (seg.x2 - seg.x1) * t, y: seg.y1 + (seg.y2 - seg.y1) * t, isDraw: seg.isDraw };
+      return { x: seg.x1 + (seg.x2 - seg.x1) * t, y: seg.y1 + (seg.y2 - seg.y1) * t, isDraw: seg.isDraw, pen: seg.pen };
     }
   }
   const last = state.simSegs[state.simSegs.length - 1];

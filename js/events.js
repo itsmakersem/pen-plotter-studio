@@ -366,12 +366,18 @@ document.getElementById('btnVecBest').addEventListener('click', () => {
 });
 // SVG-export: elke lijn een pad, ware grootte in mm
 function buildLineSvg(paths, box) {
-  const d = paths.filter(p => p.length > 1).map(p => {
+  const line = p => {
     const a = p[0], b = p[p.length - 1], closed = p.length > 3 && Math.hypot(a.x - b.x, a.y - b.y) < 0.005;
     const pts = (closed ? p.slice(0, -1) : p).map(q => `${fmt(q.x - box.x)} ${fmt(box.y + box.h - q.y)}`);
     return `<path d="M${pts.join('L')}${closed ? 'Z' : ''}"/>`;
-  });
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(box.w)}mm" height="${fmt(box.h)}mm" viewBox="0 0 ${fmt(box.w)} ${fmt(box.h)}">\n<g fill="none" stroke="#000" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round">\n${d.join('\n')}\n</g>\n</svg>\n`;
+  };
+  const all = paths.filter(p => p.length > 1), s = getSettings();
+  let body = all.map(line).join('\n');
+  if (s.multicolor) {                                    // elke kleur een eigen laag
+    const own = (p) => penById(s.pens, p._pen || state.media.pen).id;
+    body = s.pens.filter(q => all.some(p => own(p) === q.id)).map(q => `<g id="pen-${q.id}" stroke="${q.c}">\n${all.filter(p => own(p) === q.id).map(line).join('\n')}\n</g>`).join('\n');
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(box.w)}mm" height="${fmt(box.h)}mm" viewBox="0 0 ${fmt(box.w)} ${fmt(box.h)}">\n<g fill="none" stroke="#000" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round">\n${body}\n</g>\n</svg>\n`;
 }
 const svgBaseName = () => (document.getElementById('gcodeFileName').value.trim() || 'tekening').replace(/[<>:"/\\|?*]/g, '_').replace(/\.gcode$/i, '');
 document.getElementById('btnVecSvg').addEventListener('click', () => {
@@ -440,6 +446,7 @@ document.getElementById('btnImgCommit').addEventListener('click', () => {
   const m = state.media;
   if (!m.type || !state.mediaPaths.length) { showToast('Geen lijnen om vast te zetten'); return; }
   const obj = createObjectFromPaths(m.type === 'svg' ? 'svg' : 'image', mapPathsKeepFill(state.mediaPaths, p => p.map(q => ({ x: q.x, y: q.y }))));
+  if (m.pen) obj.pen = m.pen;
   state.drawnObjects.push(obj);
   m.type = null; m.imgEl = null; m.svgShapes = []; m._svgKey = null; state.mediaPaths = [];
   document.getElementById('imageControlsPanel').classList.add('hidden');
@@ -481,12 +488,9 @@ document.getElementById('simSlider').addEventListener('input', e => {
 
 document.getElementById('btnDownload').addEventListener('click', downloadGcode);
 document.getElementById('btnCopy').addEventListener('click', copyGcode);
-document.getElementById('btnModalCopy').addEventListener('click', copyGcode);
-document.getElementById('btnModalDownload').addEventListener('click', downloadGcode);
-document.getElementById('btnView').addEventListener('click', () => {
-  document.getElementById('gcodeText').textContent = generateGcode();
-  document.getElementById('gcodeModal').classList.remove('hidden');
-});
+document.getElementById('btnModalCopy').addEventListener('click', () => copyText(gcodeView.files[gcodeView.at].text));
+document.getElementById('btnModalDownload').addEventListener('click', () => { const f = gcodeView.files[gcodeView.at]; saveTextFile(f.text, f.name); });
+document.getElementById('btnView').addEventListener('click', openGcodeView);
 document.getElementById('btnCloseModal').addEventListener('click', () => {
   document.getElementById('gcodeModal').classList.add('hidden');
 });

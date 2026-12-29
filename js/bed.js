@@ -21,6 +21,7 @@ function createObjectFromPaths(type, rawPaths) {
     w,
     h,
     aspect: w / h,
+    pen: rawPaths.some(p => p._pen) ? null : state.activePen,
     normPaths
   };
 }
@@ -28,7 +29,7 @@ function createObjectFromPaths(type, rawPaths) {
 function createExactShapeObject(type, x, y, w, h) {
   if (type === 'rect') {
     return {
-      id: nextObjId++, type: 'rect', x, y, w, h, aspect: w / h,
+      id: nextObjId++, type: 'rect', pen: state.activePen, x, y, w, h, aspect: w / h,
       normPaths: [[{ nx: 0, ny: 0 }, { nx: 1, ny: 0 }, { nx: 1, ny: 1 }, { nx: 0, ny: 1 }, { nx: 0, ny: 0 }]]
     };
   }
@@ -39,11 +40,11 @@ function createExactShapeObject(type, x, y, w, h) {
       const ang = (i / steps) * Math.PI * 2;
       pts.push({ nx: 0.5 + 0.5 * Math.cos(ang), ny: 0.5 + 0.5 * Math.sin(ang) });
     }
-    return { id: nextObjId++, type: 'circle', x, y, w, h, aspect: w / h, normPaths: [pts] };
+    return { id: nextObjId++, type: 'circle', pen: state.activePen, x, y, w, h, aspect: w / h, normPaths: [pts] };
   }
   if (type === 'line') {
     return {
-      id: nextObjId++, type: 'line', x, y, w, h, aspect: w / Math.max(0.1, h),
+      id: nextObjId++, type: 'line', pen: state.activePen, x, y, w, h, aspect: w / Math.max(0.1, h),
       normPaths: [[{ nx: 0, ny: 0 }, { nx: 1, ny: 1 }]]
     };
   }
@@ -65,6 +66,7 @@ function selectObject(id) {
 function syncObjectPanel() {
   const obj = getSelectedObject();
   const panel = document.getElementById('objectControlsPanel');
+  updatePenUi(getSettings());
   if (!obj) {
     panel.classList.add('hidden');
     return;
