@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pen Plotter Studio</title>
+  <meta name="theme-color" content="#0c0d0f" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%233f6fe8'/%3E%3Cpath d='M15.5 5a2 2 0 0 1 3 3L9 17.6 5.5 18.5l.9-3.5z' fill='none' stroke='white' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- =======================================================================
+       HEADER
+       ======================================================================= -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+          <path d="M2 2l7.586 7.586"></path>
+          <circle cx="11" cy="11" r="2"></circle>
+        </svg>
+      </div>
+      <div>
+        <h1>Pen Plotter Studio</h1>
+        <p>Van tekening naar G-code voor Marlin</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge hd" id="badgeCustomFontHeader">Handschrift: 0 tekens</span>
+      <span class="badge" id="badgeBed">Bed: 220 &times; 246 mm</span>
+      <span class="badge" id="badgeHome">Home: X218 Y-246</span>
+      <span class="badge accent" id="badgeOrigin">Origin: X0 Y0</span>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       MAIN 3-COLUMN MARLIN PLOTTER STUDIO
+       ======================================================================= -->
+  <main>
+
+    <!-- LEFT PANEL -->
+    <aside class="panel">
+      <div class="section-title">
+        <span>Gereedschap</span>
+      </div>
+
+      <div class="tool-grid" id="toolGrid">
+        <button data-tool="select" class="active" title="Object of afbeelding selecteren, verplaatsen en schalen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+          Selecteren
+        </button>
+        <button data-tool="pen" title="Vrij tekenen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+          Vrij tekenen
+        </button>
+        <button data-tool="line" title="Rechte lijn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/></svg>
+          Rechte lijn
+        </button>
+        <button data-tool="rect" title="Rechthoek">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/></svg>
+          Rechthoek
+        </button>
+        <button data-tool="circle" title="Cirkel">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>
+          Cirkel
+        </button>
+        <button data-tool="text" title="Snelle tekst op het bed plaatsen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+          Tekst
+        </button>
+        <button type="button" id="btnOpenHandwritingStudio" class="btn-hw-launch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span class="launch-text">Handschrift<small>Teksten en je eigen letters</small></span></button>
+        <button type="button" id="btnOpenArtStudio" class="btn-hw-launch btn-art-launch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c4.97 0 9 3.58 9 8 0 2.76-2.24 4-4 4h-1.5a1.5 1.5 0 0 0-1.06 2.56A1.5 1.5 0 0 1 13.5 20H12c-4.97 0-9-4.03-9-9s4.03-8 9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg><span class="launch-text">Generatieve kunst<small>Patronen, spiralen en doolhoven</small></span></button>
+      </div>
+
+      <!-- Exact Shape Creator Panel (visible for rect / circle / line) -->
+      <div id="exactShapePanel" class="subcard hidden">
+        <div class="section-title" style="border:none; padding:0;">
+          <span id="exactShapeTitle">Exacte vorm plaatsen</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Breedte (mm)</label>
+            <input type="number" id="newShapeW" min="1" max="600" step="0.5" value="101" />
+          </div>
+          <div class="field">
+            <label>Hoogte (mm)</label>
+            <input type="number" id="newShapeH" min="1" max="600" step="0.5" value="101" />
+          </div>
+          <div class="field">
+            <label>Positie X (mm)</label>
+            <input type="number" id="newShapeX" step="0.5" value="54.5" />
+          </div>
+          <div class="field">
+            <label>Positie Y (mm)</label>
+            <input type="number" id="newShapeY" step="0.5" value="54.5" />
+          </div>
+        </div>
+        <button id="btnPlaceExactShape" class="primary" style="width:100%;">Plaats op bed</button>
+      </div>
+
+      <!-- Quick Text Tool Options -->
+      <div id="textToolPanel" class="subcard hidden">
+        <div class="field">
+          <label>Tekst (klik op het bed om te plaatsen)</label>
+          <input type="text" id="textInput" value="TEST 123" placeholder="Typ tekst..." />
+        </div>
+        <div class="field">
+          <label>Lettertype</label>
+          <select id="textFont">
+            <option value="my_handwriting">Mijn Handschrift (Custom)</option>
+            <option value="plotter_sans" selected>Enkele lijn &mdash; Strak (Plotter)</option>
+            <option value="plotter_narrow">Enkele lijn &mdash; Smal (Plotter)</option>
+            <option value="arial">Sans-Serif (Arial)</option>
+            <option value="times">Serif (Times New Roman)</option>
+            <option value="georgia">Klassiek Serif (Georgia)</option>
+            <option value="courier">Typemachine (Courier New)</option>
+            <option value="script">Handschrift (Script)</option>
+            <option value="impact">Poster / Dik (Impact)</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <button type="button" id="btnTextBold" title="Vetgedrukt (Bold)">
+            <strong style="font-size:13px;">B</strong> Vet
+          </button>
+          <button type="button" id="btnTextItalic" title="Cursief (Italic)">
+            <em style="font-size:13px; font-family:serif;">I</em> Cursief
+          </button>
+        </div>
+        <label class="checkbox-row hidden" id="textFillWrap">
+          <input type="checkbox" id="textFill" />
+          Letters opvullen (arcering)
+        </label>
+        <div class="field">
+          <label>Lettergrootte (mm) <span class="val" id="textSizeVal">16 mm</span></label>
+          <input type="range" id="textSize" min="5" max="80" value="16" />
+        </div>
+        <div class="field">
+          <label>Handschrift-variatie <span class="val" id="textVarVal">55%</span></label>
+          <input type="range" id="textVar" min="0" max="100" value="55" />
+        </div>
+        <button type="button" id="btnPlaceTextCenter" class="primary" style="width:100%;">Plaats tekst in midden</button>
+        <button type="button" id="btnOpenHwFromQuickText" class="success" style="width:100%;">Meer opties in Handschrift Studio &rarr;</button>
+      </div>
+
+      <!-- Selected Drawn Object Inspector -->
+      <div id="objectControlsPanel" class="subcard selected-card hidden">
+        <div class="section-title" style="border:none; padding:0;">
+          <span>Geselecteerd Object</span>
+          <span id="objTypeLabel" style="color:#6ee7b7; text-transform:none;">Rechthoek</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Breedte (mm)</label>
+            <input type="number" id="objW" min="0.5" max="600" step="0.1" value="101" />
+          </div>
+          <div class="field">
+            <label>Hoogte (mm)</label>
+            <input type="number" id="objH" min="0.5" max="600" step="0.1" value="101" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="objLockAspect" />
+          Verhouding vergrendelen
+        </label>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Positie X (mm)</label>
+            <input type="number" id="objX" step="0.1" value="20" />
+          </div>
+          <div class="field">
+            <label>Positie Y (mm)</label>
+            <input type="number" id="objY" step="0.1" value="20" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <button id="btnObjCenter">Centreren</button>
+          <button id="btnObjRotate">Roteren 90&deg;</button>
+          <button id="btnObjDuplicate">Dupliceren</button>
+          <button id="btnObjDelete" class="danger">Verwijderen</button>
+        </div>
+      </div>
+
+      <!-- Undo / Clear -->
+      <div class="form-grid">
+        <button id="btnUndo">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"/></svg>
+          Ongedaan
+        </button>
+        <button id="btnClearAll" class="danger">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          Alles wissen
+        </button>
+      </div>
+
+      <!-- Afbeelding / SVG Import -->
+      <div class="section-title">
+        <span>Afbeelding / SVG</span>
+      </div>
+
+      <div id="dropZone" class="dropzone">
+        <input type="file" id="fileInput" accept="image/*,.svg,image/svg+xml" class="hidden" />
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" style="margin: 0 auto;">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <p>Upload of sleep PNG, JPG, SVG</p>
+        <small>Of plak een afbeelding of SVG-code met <span class="kbd">Ctrl+V</span></small>
+      </div>
+
+      <div id="imageControlsPanel" class="subcard hidden">
+        <div class="section-title" style="border:none; padding:0;">
+          <span>Afbeelding Formaat &amp; Positie</span>
+          <span id="imgFileName" style="color:#60a5fa; text-transform:none; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+        </div>
+<section class="folder slim open" data-folder="v-size">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="true" aria-controls="fb-v-size"><span class="folder-text"><span class="folder-name">Maat en positie</span><span class="folder-sum" id="sum-v-size"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-v-size">        <div class="form-grid">
+          <div class="field">
+            <label>Breedte (mm)</label>
+            <input type="number" id="imgW" min="5" max="500" step="0.5" value="120" />
+          </div>
+          <div class="field">
+            <label>Hoogte (mm)</label>
+            <input type="number" id="imgH" min="5" max="500" step="0.5" value="90" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Schaal (%) <span class="val" id="imgScalePctVal">100%</span></label>
+          <input type="range" id="imgScalePct" min="10" max="250" value="100" />
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="imgLockAspect" checked />
+          Verhouding vergrendelen
+        </label>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Positie X (mm)</label>
+            <input type="number" id="imgX" step="0.5" value="20" />
+          </div>
+          <div class="field">
+            <label>Positie Y (mm)</label>
+            <input type="number" id="imgY" step="0.5" value="20" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <button id="btnImgFit">Passend op bed</button>
+          <button id="btnImgCenter">Centreren</button>
+          <button id="btnImgRotate">Roteren 90&deg;</button>
+          <button id="btnImgRemove" class="danger">Verwijderen</button>
+        </div></div>
+</section>
+<div id="rasterSettings" style="display:flex; flex-direction:column; gap:7px;"><section class="folder slim open" data-folder="v-main">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="true" aria-controls="fb-v-main"><span class="folder-text"><span class="folder-name">Lijnen maken</span><span class="folder-sum" id="sum-v-main"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-v-main">          <div class="field">
+            <label>Vectorisatie-modus</label>
+            <select id="vecMode">
+              <optgroup label="Tekst &amp; kleine details (aanbevolen)">
+                <option value="smart" selected>Slim &mdash; dunne lijnen enkel, dikke vormen als omtrek</option>
+                <option value="fine_outline">Scherpe omtrek &mdash; elke letter precies</option>
+                <option value="fine_center">Scherpe enkele lijn &mdash; kleine tekst en schetsen</option>
+              </optgroup>
+              <optgroup label="Lijnen &amp; omtrek">
+                <option value="contour_hd">Omtrek (logo's, silhouetten, tekst)</option>
+                <option value="centerline">Hartlijn &mdash; enkele lijn (lijntekeningen, schetsen)</option>
+                <option value="canny_hd">Randdetectie (foto's, details)</option>
+                <option value="levels">Hoogtelijnen (meerdere grijsniveaus)</option>
+              </optgroup>
+              <optgroup label="Arcering &amp; schaduw">
+                <option value="multitone">Toonarcering (4 lagen, foto's)</option>
+                <option value="sketch_hd">Schets (randen + toonarcering)</option>
+                <option value="hatch_h">Horizontale arcering</option>
+                <option value="hatch_d">Diagonale arcering (45&deg;)</option>
+                <option value="crosshatch">Kruisarcering</option>
+              </optgroup>
+              <optgroup label="Doorlopende lijn (snel plotten)">
+                <option value="squiggle">Golflijnen (scanlines)</option>
+                <option value="spiral">Spiraal</option>
+              </optgroup>
+            </select>
+            <small id="vecModeHint" style="font-size:11.5px; color:var(--text-muted); line-height:1.35;"></small>
+          </div>
+          <button type="button" id="btnVecBest" class="primary" style="width:100%;" title="Zet alle instellingen op de beste waarden voor tekst en kleine details">Beste instellingen voor tekst &amp; details</button>
+          <div id="vecFineWrap" style="display:flex; flex-direction:column; gap:9px;">
+            <div class="field">
+              <label>Fijne details <span class="val" id="vecDetailVal">60%</span></label>
+              <input type="range" id="vecDetail" min="0" max="100" step="5" value="60" />
+            </div>
+            <div class="field" id="vecPenWrap">
+              <label>Enkele lijn tot dikte <span class="val" id="vecPenVal">1.0 mm</span></label>
+              <input type="range" id="vecPen" min="0.2" max="4" step="0.1" value="1" />
+            </div>
+            <label class="checkbox-row" id="vecFillRow"><input type="checkbox" id="vecFill" /> Dikke vormen inkleuren (arceren)</label>
+          </div>
+          <div class="field" id="vecThreshWrap">
+            <label><span id="vecThreshLabel">Drempelwaarde</span> <span style="display:inline-flex; gap:6px; align-items:center;"><button type="button" id="btnVecAutoThresh" style="padding:1px 6px; font-size:11.5px;">Auto</button><span class="val" id="vecThreshVal">140</span></span></label>
+            <input type="range" id="vecThresh" min="10" max="245" value="140" />
+          </div>
+          <div class="field" id="vecLevelsWrap">
+            <label>Aantal niveaus <span class="val" id="vecLevelsVal">6</span></label>
+            <input type="range" id="vecLevels" min="2" max="16" step="1" value="6" />
+          </div>
+          <div class="field" id="vecSpacingWrap">
+            <label>Lijnafstand <span class="val" id="vecSpacingVal">0.60 mm</span></label>
+            <input type="range" id="vecSpacing" min="0.3" max="5.0" step="0.05" value="0.6" />
+          </div></div>
+</section><section class="folder slim" data-folder="v-pre">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-v-pre"><span class="folder-text"><span class="folder-name">Beeld voorbewerken</span><span class="folder-sum" id="sum-v-pre"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-v-pre">            <div class="field">
+              <label>Helderheid <span class="val" id="vecBrightVal">0</span></label>
+              <input type="range" id="vecBright" min="-100" max="100" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label>Contrast <span class="val" id="vecContrastVal">0</span></label>
+              <input type="range" id="vecContrast" min="-100" max="100" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label>Gamma (middentonen) <span class="val" id="vecGammaVal">1.00</span></label>
+              <input type="range" id="vecGamma" min="0.3" max="3" step="0.05" value="1" />
+            </div>
+            <div class="field">
+              <label>Ruisonderdrukking (vervagen) <span class="val" id="vecBlurVal">0.4 px</span></label>
+              <input type="range" id="vecBlur" min="0" max="5" step="0.1" value="0.4" />
+            </div>
+            <label class="checkbox-row"><input type="checkbox" id="vecAutoLevels" checked /> Automatisch contrast (niveaus rekken)</label>
+            <label class="checkbox-row"><input type="checkbox" id="vecInvert" /> Inverteren (licht/donker)</label><button type="button" id="btnVecResetPre">Voorbewerking terugzetten</button></div>
+</section><section class="folder slim" data-folder="v-det">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-v-det"><span class="folder-text"><span class="folder-name">Details en opschonen</span><span class="folder-sum" id="sum-v-det"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-v-det">          <div class="field">
+            <label>Detail-resolutie <span class="val" id="vecResVal">2400 px</span></label>
+            <input type="range" id="vecRes" min="200" max="3200" step="50" value="2400" />
+          </div>
+          <div class="field" id="vecSpeckleWrap">
+            <label>Vlekjes-filter (min. oppervlak) <span class="val" id="vecSpeckleVal">4 px</span></label>
+            <input type="range" id="vecSpeckle" min="0" max="400" step="2" value="4" />
+          </div>
+          <div class="field" id="vecSpurWrap">
+            <label>Zijtakjes snoeien <span class="val" id="vecSpurVal">6 px</span></label>
+            <input type="range" id="vecSpur" min="0" max="30" step="1" value="6" />
+          </div>
+          <div class="field">
+            <label>Vereenvoudiging <span class="val" id="vecSimplifyVal">0.02 mm</span></label>
+            <input type="range" id="vecSimplify" min="0" max="1.0" step="0.01" value="0.02" />
+          </div>
+          <div class="field">
+            <label>Min. lijnlengte (ruisfilter) <span class="val" id="vecMinLenVal">0.2 mm</span></label>
+            <input type="range" id="vecMinLen" min="0.0" max="5.0" step="0.1" value="0.2" />
+          </div>
+          <label class="checkbox-row"><input type="checkbox" id="vecSmooth" checked /> Lijnen vloeiend afronden</label>
+          <label class="checkbox-row"><input type="checkbox" id="vecJoin" checked /> Aansluitende lijnen samenvoegen</label></div>
+</section><section class="folder slim" data-folder="v-view">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-v-view"><span class="folder-text"><span class="folder-name">Weergave en SVG</span><span class="folder-sum" id="sum-v-view"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-v-view">          <label class="checkbox-row"><input type="checkbox" id="vecShowOriginal" checked /> Originele afbeelding op achtergrond</label>
+          <label class="checkbox-row"><input type="checkbox" id="vecShowProcessed" /> Toon voorbewerkt beeld (om af te stellen)</label>
+          <button type="button" id="btnVecSvg" class="success" style="width:100%;" title="Bewaar de lijnen als SVG op ware grootte (mm)">Download als .SVG</button></div>
+</section>          <div id="vecInfo" style="font-family:var(--font-mono); font-size:11.5px; color:#93c5fd; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; padding:5px 7px;">&mdash;</div></div>
+        <!-- ================= SVG INSTELLINGEN ================= -->
+        <div id="svgSettings" class="hidden" style="display:flex; flex-direction:column; gap:9px; padding-top:8px; border-top:1px solid var(--border);">
+          <div id="svgInfo" style="font-size:12px; color:var(--text-muted); line-height:1.4;"></div>
+          <button type="button" id="btnSvgNativeSize" class="hidden" title="Gebruik de echte afmetingen uit het SVG-bestand (bijv. uit Inkscape in mm)">Ware grootte uit SVG</button>
+          <div class="field">
+            <label>Vereenvoudiging <span class="val" id="svgSimplifyVal">0.03 mm</span></label>
+            <input type="range" id="svgSimplify" min="0" max="0.5" step="0.01" value="0.03" />
+          </div>
+          <label class="checkbox-row"><input type="checkbox" id="svgDrawOutlines" checked /> Omtrek van gevulde vlakken tekenen</label>
+          <label class="checkbox-row"><input type="checkbox" id="svgFillHatch" /> Gevulde vlakken arceren (inkleuren)</label>
+          <div id="svgHatchWrap" class="hidden" style="display:flex; flex-direction:column; gap:9px; padding-left:8px; border-left:2px solid var(--border);">
+            <div class="field">
+              <label>Arceerafstand <span class="val" id="svgHatchSpacingVal">0.60 mm</span></label>
+              <input type="range" id="svgHatchSpacing" min="0.2" max="4" step="0.05" value="0.6" />
+            </div>
+            <div class="field">
+              <label>Arceerhoek <span class="val" id="svgHatchAngleVal">45&deg;</span></label>
+              <input type="range" id="svgHatchAngle" min="0" max="179" step="1" value="45" />
+            </div>
+            <label class="checkbox-row"><input type="checkbox" id="svgHatchCross" /> Kruisarcering</label>
+            <label class="checkbox-row"><input type="checkbox" id="svgHatchSkipWhite" checked /> Witte vlakken niet arceren</label>
+          </div>
+          <label class="checkbox-row"><input type="checkbox" id="svgJoin" checked /> Aansluitende lijnen samenvoegen</label>
+        </div>
+        <button id="btnImgCommit" class="success" style="width:100%;" title="Zet de huidige lijnen vast als los object, zodat je nog een afbeelding of SVG kunt importeren">
+          Vastzetten als object &amp; volgende importeren
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER PANEL -->
+    <section class="center-panel">
+      <div class="canvas-topbar">
+        <div class="legend">
+          <span class="legend-item"><span class="swatch-draw"></span> Plotlijnen</span>
+          <label class="checkbox-row" style="font-size:12px; color:var(--text-muted);">
+            <input type="checkbox" id="chkShowTravel" checked />
+            <span class="swatch-travel"></span> Verplaatsen
+          </label>
+          <label class="checkbox-row" style="font-size:12px; color:var(--text-muted);"><input type="checkbox" id="chkShowCorners" checked /> <span><span class="swatch-corner"></span> Hoeken</span></label>
+        </div>
+        <span class="hint zoom-hint">Scroll = zoomen, leeg stuk slepen = schuiven</span>
+        <div class="coords-readout" id="coordsReadout">X: 0.0 mm &nbsp;|&nbsp; Y: 0.0 mm</div>
+      </div>
+
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="plotterCanvas"></canvas>
+        <div class="zoom-bar" role="group" aria-label="Zoomen"><button type="button" id="btnZoomOut" aria-label="Uitzoomen" title="Uitzoomen (-)">&minus;</button><button type="button" id="btnZoomReset" title="Hele bed in beeld (0)">100%</button><button type="button" id="btnZoomIn" aria-label="Inzoomen" title="Inzoomen (+)">+</button></div>
+      </div>
+
+      <div class="sim-bar">
+        <button id="btnSimPlay" class="primary">
+          <svg id="iconPlay" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <svg id="iconPause" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span id="simBtnText">Simulatie</span>
+        </button>
+        <button id="btnSimStop" title="Stop &amp; reset">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>
+          Stop
+        </button>
+
+        <div class="sim-progress-wrap">
+          <input type="range" id="simSlider" min="0" max="1000" value="0" />
+          <span id="simPct" style="font-family:var(--font-mono); font-size:12px; width:36px; text-align:right;">0%</span>
+        </div>
+
+        <select id="simSpeed" style="width:auto; padding:5px 8px;">
+          <option value="1">1x</option>
+          <option value="5" selected>5x</option>
+          <option value="15">15x</option>
+          <option value="30">30x</option>
+        </select>
+
+        <span id="simBadge" class="sim-badge">Gereed</span>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <aside class="panel panel-right" aria-label="Plotterinstellingen">
+      <div class="settings-scroll">
+        <div class="panel-head"><div class="section-title"><span>Instellingen</span></div><button type="button" id="btnFoldAll">Alles dicht</button></div>
+        <input type="text" id="setSearch" placeholder="Zoek een instelling" aria-label="Zoek een instelling" autocomplete="off" />
+        <div class="folders" id="mainFolders">
+<section class="folder open" data-folder="corner">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="true" aria-controls="fb-corner"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V5h15"/><circle cx="5" cy="5" r="2.4"/></svg><span class="folder-text"><span class="folder-name">Scherpe hoeken</span><span class="folder-sum" id="sum-corner"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><label class="switch"><input type="checkbox" id="setCorners" checked class="setting-input" aria-label="Scherpe hoeken aan of uit" /><i></i></label></div>
+  <div class="folder-body" id="fb-corner"><fieldset id="cornerOptions">
+<div class="seg" role="radiogroup" aria-label="Wat doet de pen bij een hoek">
+<label><input type="radio" name="cornerMode" value="lift" checked /><strong>Pen optillen</strong><span>Stopt, tilt de pen op en gaat verder. Het strakst.</span></label>
+<label><input type="radio" name="cornerMode" value="stop" /><strong>Alleen stoppen</strong><span>Staat even stil op de hoek. Sneller, geen inktstippen.</span></label></div>
+<select id="setCornerMode" class="setting-input hidden" aria-hidden="true" tabindex="-1"><option value="lift" selected>lift</option><option value="stop">stop</option></select>
+<div class="field"><label for="setCornerAngle">Vanaf een knik van <span class="val" id="cornerAngleVal">45&deg;</span></label><input type="range" id="setCornerAngle" min="15" max="150" step="5" value="45" class="setting-input" /></div>
+<div class="hint">Een rechthoek heeft knikken van 90&deg;. Lager = ook flauwe knikken. Rondingen blijven vloeiend.</div>
+<div id="cornerCount" class="hint" style="color:#a9c0ff;"></div>
+<section class="folder slim" data-folder="corner-fine">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-corner-fine"><span class="folder-text"><span class="folder-name">Fijnafstelling</span><span class="folder-sum" id="sum-corner-fine"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-corner-fine"><div class="form-grid"><div class="field"><label for="setCornerDwell">Stilstaan op hoek (ms)</label><input type="number" id="setCornerDwell" value="50" min="0" max="2000" step="10" class="setting-input" /></div><div class="field"><label for="setCornerSpace">Min. afstand hoeken (mm)</label><input type="number" id="setCornerSpace" value="1" min="0" max="20" step="0.1" class="setting-input" /></div></div>
+<div id="cornerLiftOptions" style="display:flex; flex-direction:column; gap:11px;">
+<div class="form-grid"><div class="field"><label for="setCornerUpMs">Wachten na omhoog (ms)</label><input type="number" id="setCornerUpMs" value="100" min="0" max="2000" step="10" class="setting-input" /></div><div class="field"><label for="setCornerDownMs">Wachten na omlaag (ms)</label><input type="number" id="setCornerDownMs" value="100" min="0" max="2000" step="10" class="setting-input" /></div><div class="field"><label for="setCornerLift" title="100 = helemaal omhoog. Lager is sneller, als de pen maar los van het papier komt.">Hoe ver optillen (%)</label><input type="number" id="setCornerLift" value="100" min="20" max="100" step="5" class="setting-input" /></div><div class="field"><label for="setCornerOver" title="Tekent iets voorbij de hoek. Helpt als de pen speling heeft en de hoek nog niet dicht is.">Doorschieten (mm)</label><input type="number" id="setCornerOver" value="0" min="0" max="2" step="0.05" class="setting-input" /></div></div>
+</div>
+<div class="form-grid"><div class="field"><label for="setCornerSlow">Snelheid bij hoek (%)</label><input type="number" id="setCornerSlow" value="100" min="10" max="100" step="5" class="setting-input" /></div><div class="field"><label for="setCornerSlowMm">Over afstand (mm)</label><input type="number" id="setCornerSlowMm" value="2" min="0.2" max="20" step="0.2" class="setting-input" /></div></div>
+<label class="checkbox-row"><input type="checkbox" id="setCornerFill" class="setting-input" /> <span>Ook bij arcering (inkleuren)</span></label>
+</div>
+</section>
+</fieldset><button type="button" id="btnCornerTest">Hoektest downloaden</button>
+<div class="hint">Tekent drie keer hetzelfde naast elkaar. 1 streepje = uit, 2 = stoppen, 3 = pen optillen.</div></div>
+</section>
+<section class="folder" data-folder="bed">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-bed"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span class="folder-text"><span class="folder-name">Bed en papier</span><span class="folder-sum" id="sum-bed"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-bed"><div class="form-grid"><div class="field"><label for="setBedX">Breedte X (mm)</label><input type="number" id="setBedX" value="220" min="50" max="600" class="setting-input" /></div><div class="field"><label for="setBedY">Diepte Y (mm)</label><input type="number" id="setBedY" value="246" min="50" max="600" class="setting-input" /></div><div class="field"><label for="setOffX">Papier schuift X (mm)</label><input type="number" id="setOffX" value="0" step="0.1" class="setting-input" /></div><div class="field"><label for="setOffY">Papier schuift Y (mm)</label><input type="number" id="setOffY" value="0" step="0.1" class="setting-input" /></div></div><div class="field"><label for="setMargin">Veilige rand (mm)</label><input type="number" id="setMargin" value="0" min="0" max="50" step="0.5" class="setting-input" /></div><div class="hint">Ligt je papier 12 mm naar rechts? Vul dan 12 in bij X. Lijnen in de veilige rand worden niet getekend.</div><div id="offsetInfo" class="hint" style="color:#a9c0ff;">&mdash;</div></div>
+</section>
+<section class="folder" data-folder="home">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-home"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5M4 20h15"/><path d="M4 5l-2 2.5M4 5l2 2.5M19 20l-2.5-2M19 20l-2.5 2"/><circle cx="12" cy="12" r="2"/></svg><span class="folder-text"><span class="folder-name">Home en assen</span><span class="folder-sum" id="sum-home"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-home"><div class="form-grid"><div class="field"><label for="setHomeX">Home X</label><input type="number" id="setHomeX" value="218" class="setting-input" /></div><div class="field"><label for="setHomeY">Home Y</label><input type="number" id="setHomeY" value="-246" class="setting-input" /></div></div><label class="checkbox-row"><input type="checkbox" id="setInvertY" checked class="setting-input" /> <span>Y-as omgekeerd (tekening loopt naar negatieve Y)</span></label><label class="checkbox-row"><input type="checkbox" id="setG92" checked class="setting-input" /> <span>Start op Home: zet <code>G92</code> op deze positie (uit = SET HOME op het scherm)</span></label></div>
+</section>
+<section class="folder" data-folder="pen">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-pen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span class="folder-text"><span class="folder-name">Pen</span><span class="folder-sum" id="sum-pen"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-pen"><div class="form-grid"><div class="field"><label for="setPenUp">Pen omhoog (S)</label><input type="number" id="setPenUp" value="95" min="0" max="180" class="setting-input" /></div><div class="field"><label for="setPenDown">Pen omlaag (S)</label><input type="number" id="setPenDown" value="65" min="0" max="180" class="setting-input" /></div><div class="field"><label for="setDelay">Wachten na op/neer (ms)</label><input type="number" id="setDelay" value="100" min="0" max="2000" step="10" class="setting-input" /></div><div class="field"><label for="setServoPin">Servo (P)</label><input type="number" id="setServoPin" value="1" min="0" max="10" class="setting-input" /></div></div></div>
+</section>
+<section class="folder" data-folder="speed">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-speed"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/></svg><span class="folder-text"><span class="folder-name">Snelheid</span><span class="folder-sum" id="sum-speed"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-speed"><div class="form-grid"><div class="field"><label for="setDrawF">Tekenen (mm/min)</label><input type="number" id="setDrawF" value="4500" min="100" max="10000" step="100" class="setting-input" /></div><div class="field"><label for="setTravelF">Verplaatsen (mm/min)</label><input type="number" id="setTravelF" value="5500" min="100" max="15000" step="100" class="setting-input" /></div></div><label class="checkbox-row"><input type="checkbox" id="setAccelOn" class="setting-input" /> <span>Versnelling zelf instellen (M204)</span></label><fieldset id="accelOptions"><div class="form-grid"><div class="field"><label for="setAccelDraw">Tekenen (mm/s²)</label><input type="number" id="setAccelDraw" value="500" min="20" max="10000" step="50" class="setting-input" /></div><div class="field"><label for="setAccelTravel">Verplaatsen (mm/s²)</label><input type="number" id="setAccelTravel" value="1000" min="20" max="10000" step="50" class="setting-input" /></div></div></fieldset><div class="hint">Lager geeft rustigere bewegingen en strakkere lijnen, maar het tekenen duurt langer. Uit = de waarde uit Marlin.</div></div>
+</section>
+<section class="folder" data-folder="order">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-order"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h8a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h8"/></svg><span class="folder-text"><span class="folder-name">Tekenvolgorde</span><span class="folder-sum" id="sum-order"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-order"><label class="checkbox-row"><input type="checkbox" id="setOptimize" checked class="setting-input" /> <span>Kortste route zoeken</span></label><div class="field"><label for="setFillOrder">Volgorde omtrek en vulling</label><select id="setFillOrder" class="setting-input"><option value="outline_first" selected>Eerst omtrek, dan vulling</option><option value="fill_first">Eerst vulling, dan omtrek</option><option value="mixed">Gemengd (kortste route)</option></select></div><div class="form-grid"><div class="field"><label for="setPasses" title="Voor lichte pennen of potlood">Elke lijn tekenen (keer)</label><input type="number" id="setPasses" value="1" min="1" max="10" step="1" class="setting-input" /></div><div class="field"><label for="setBridge" title="Kleine openingen tot deze afstand worden doorgetekend. 0 = uit">Sprong zonder optillen (mm)</label><input type="number" id="setBridge" value="0" min="0" max="5" step="0.05" class="setting-input" /></div></div><div class="field"><label for="setMinPath">Lijntjes korter dan dit overslaan (mm)</label><input type="number" id="setMinPath" value="0" min="0" max="20" step="0.1" class="setting-input" /></div></div>
+</section>
+<section class="folder" data-folder="music">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-music"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span class="folder-text"><span class="folder-name">Muziek na afloop</span><span class="folder-sum" id="sum-music"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><label class="switch"><input type="checkbox" id="setMusic" checked class="setting-input" aria-label="Muziek na afloop aan of uit" /><i></i></label></div>
+  <div class="folder-body" id="fb-music">        <div id="musicOptions" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field">
+          <label for="setMusicSong">Liedje</label>
+          <select id="setMusicSong" class="setting-input">
+            <option value="klaar" selected>Kort klaar-signaal</option>
+            <optgroup label="Mijn liedjes" id="musicCustomGroup" hidden></optgroup>
+          </select>
+        </div>
+        <div class="form-grid">
+          <button type="button" id="btnSongNew" class="success">+ Eigen liedje</button>
+          <button type="button" id="btnSongEdit" title="Eigen liedje aanpassen, of een kopie van het klaar-signaal maken">Bewerken</button>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label for="setMusicTempo">Tempo</label><select id="setMusicTempo" class="setting-input"><option value="0.75">Langzaam</option><option value="1" selected>Normaal</option><option value="1.25">Snel</option><option value="1.5">Heel snel</option></select></div>
+          <div class="field"><label for="setMusicOctave">Toonhoogte</label><select id="setMusicOctave" class="setting-input"><option value="-1">Laag</option><option value="0" selected>Normaal</option><option value="1">Hoog</option></select></div>
+        </div>
+        <div class="field">
+          <label for="setMusicMotors">Motoren</label>
+          <select id="setMusicMotors" class="setting-input"><option value="both" selected>X + Y samen</option><option value="oct">X + Y een octaaf lager</option><option value="x">Alleen X</option><option value="y">Alleen Y</option></select>
+        </div>
+        <div class="field">
+          <label for="setMusicBoost" title="Gebruik dit als de plotter langzamer speelt dan Beluister. Verandert alleen de G-code, niet de toonhoogte.">Tempo-correctie plotter</label>
+          <select id="setMusicBoost" class="setting-input"><option value="1" selected>Geen</option><option value="1.1">10% sneller</option><option value="1.2">20% sneller</option><option value="1.3">30% sneller</option><option value="1.5">50% sneller</option><option value="1.75">75% sneller</option><option value="2">100% sneller</option></select>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label for="setStepsX" title="Staat in Marlin bij M92 (M503 toont hem)">Stappen/mm X</label><input type="number" id="setStepsX" value="80" min="1" max="2000" step="0.01" class="setting-input" /></div>
+          <div class="field"><label for="setStepsY" title="Staat in Marlin bij M92 (M503 toont hem)">Stappen/mm Y</label><input type="number" id="setStepsY" value="80" min="1" max="2000" step="0.01" class="setting-input" /></div>
+        </div>
+        <div id="musicInfo" style="font-size:12px; color:#93c5fd;"></div>
+        <div class="form-grid">
+          <button type="button" id="btnMusicPlay" title="Speel het liedje af in de browser">Beluister</button>
+          <button type="button" id="btnMusicTest" title="Download een .gcode met alleen de muziek, zonder tekening">Test .gcode</button>
+        </div>
+        <div style="font-size:11.5px; color:var(--text-muted); line-height:1.4;">De pen gaat omhoog, naar rechtsboven op het bed (paarse stip), beweegt daar tijdens het liedje maximaal 4 cm heen en weer, en gaat dan naar Home. De kop blijft binnen het bed.</div>
+        </div></div>
+</section>
+<section class="folder" data-folder="code">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-code"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><span class="folder-text"><span class="folder-name">G-code</span><span class="folder-sum" id="sum-code"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-code"><label class="checkbox-row"><input type="checkbox" id="setM400" checked class="setting-input" /> <span>Altijd wachten tot de beweging klaar is (M400)</span></label><label class="checkbox-row"><input type="checkbox" id="setM282" checked class="setting-input" /> <span>Servo uit na afloop (M282)</span></label><label class="checkbox-row"><input type="checkbox" id="setM84" checked class="setting-input" /> <span>Motoren uit na afloop (M84)</span></label><div class="field"><label for="setStartCode">Eigen begin-code</label><textarea id="setStartCode" class="setting-input" spellcheck="false" style="font-family:var(--font-mono); min-height:56px;" placeholder="Bijv. M117 Tekening gestart"></textarea></div><div class="field"><label for="setEndCode">Eigen eind-code</label><textarea id="setEndCode" class="setting-input" spellcheck="false" style="font-family:var(--font-mono); min-height:56px;" placeholder="Bijv. M300 S880 P200"></textarea></div><div class="hint">Je eigen regels gaan ongewijzigd naar de plotter. Gebruik alleen code die je kent.</div></div>
+</section>
+<section class="folder" data-folder="test">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-test"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V6a1.5 1.5 0 0 1 1.5-1.5H15"/></svg><span class="folder-text"><span class="folder-name">Testen</span><span class="folder-sum" id="sum-test"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-test"><div class="form-grid"><button type="button" id="btnFrameTest">Kader aflopen</button><button type="button" id="btnPenTest">Penhoogte</button></div><div class="hint">Kader aflopen gaat met de pen omhoog langs de rand van je tekening. Zo zie je of je papier goed ligt. Penhoogte zet een lijntje van 15 mm.</div></div>
+</section>
+<section class="folder" data-folder="lang">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-lang"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9s.5-6 3.5-9z"/></svg><span class="folder-text"><span class="folder-name">Taal</span><span class="folder-sum no-translate" id="sum-lang"></span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-lang"><div class="field"><label for="langSelect">Taal van de app</label><select id="langSelect"><option value="auto">Automatisch (taal van je browser)</option></select></div><div class="hint">Vertalingen staan in de map lang. Iedereen kan ze verbeteren of een taal toevoegen.</div></div>
+</section>
+<section class="folder" data-folder="save">
+  <div class="folder-head"><button type="button" class="folder-toggle" aria-expanded="false" aria-controls="fb-save"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v12.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5V4"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span class="folder-text"><span class="folder-name">Bewaren en back-up</span><span class="folder-sum" id="sum-save">Wordt vanzelf onthouden</span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="folder-body" id="fb-save">        <div style="font-size:12px; color:var(--text-muted); line-height:1.4;">Instellingen, liedjes en handschrift worden vanzelf onthouden in deze browser. Maak ook een back-up, dan kun je alles op elke computer terugzetten.</div>
+        <div id="saveWarning" class="hidden" style="font-size:12px; color:#fdba74; line-height:1.4;">Deze browser kan niets onthouden. Gebruik de back-up om je instellingen te bewaren.</div>
+        <div class="form-grid">
+          <button type="button" id="btnBackupSave" class="success">Back-up maken</button>
+          <button type="button" id="btnBackupLoad">Back-up terugzetten</button>
+        </div>
+        <input type="file" id="backupFile" accept=".json,application/json" class="hidden" /><button type="button" id="btnSaveConfig">Mijn config.js downloaden</button><div class="hint">Zet dit bestand naast index.html. Dan zijn dit de standaardwaarden voor iedereen die jouw versie opent.</div><button type="button" id="btnResetSettings" class="danger">Machine-instellingen terug naar standaard</button></div>
+</section>
+        </div>
+        <div id="setNoHit" class="hint hidden">Geen instelling gevonden. Probeer een ander woord.</div>
+      </div>
+      <div class="export-dock">
+        <div class="stats-grid">
+          <div class="stat-item"><span>Geschatte tijd</span><strong id="statTime">0:00</strong></div>
+          <div class="stat-item"><span>Lijnen</span><strong id="statPaths">0</strong></div>
+          <div class="stat-item"><span>Tekenen</span><strong id="statDraw">0 mm</strong></div>
+          <div class="stat-item"><span>Verplaatsen</span><strong id="statTravel">0 mm</strong></div>
+        </div>
+        <div class="field"><label for="gcodeFileName">Bestandsnaam</label><input type="text" id="gcodeFileName" value="tekening" placeholder="Bijv. tekening_1" /></div>
+        <button id="btnDownload" class="primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download G-code
+        </button>
+        <div class="form-grid-3"><button id="btnView">Bekijken</button><button id="btnCopy">Kopi&euml;ren</button><button type="button" id="btnBedSvg" title="Bewaar alles wat op het bed staat als SVG">Als SVG</button></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- EIGEN LIEDJE EDITOR -->
+  <div id="songModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="songTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong id="songTitle" style="font-size:14px;">Eigen liedje maken</strong>
+        <button type="button" id="btnSongClose">Sluiten</button>
+      </div>
+      <div class="modal-body song-body">
+        <div class="form-grid" style="grid-template-columns:2fr 1fr;">
+          <div class="field"><label for="songName">Naam</label><input type="text" id="songName" maxlength="60" placeholder="Bijv. Mijn deuntje" /></div>
+          <div class="field"><label for="songBpm">Tempo (tellen per minuut)</label><input type="number" id="songBpm" min="20" max="400" value="120" /></div>
+        </div>
+        <div class="field"><label>Lengte van de volgende noot (tellen)</label><div id="songDurs" class="song-durs"><button type="button" data-dur=".25" aria-pressed="false">¼</button><button type="button" data-dur=".5" aria-pressed="false">½</button><button type="button" data-dur=".75" aria-pressed="false">¾</button><button type="button" data-dur="1" aria-pressed="true" class="primary">1</button><button type="button" data-dur="1.5" aria-pressed="false">1½</button><button type="button" data-dur="2" aria-pressed="false">2</button><button type="button" data-dur="3" aria-pressed="false">3</button><button type="button" data-dur="4" aria-pressed="false">4</button></div></div>
+        <div class="field">
+          <label for="songOctave">Klik de noten op de piano</label>
+          <div id="songPiano" class="song-piano"></div>
+        </div>
+        <div class="song-tools">
+          <select id="songOctave" aria-label="Bereik van de piano"><option value="3">Lage piano (C3–C5)</option><option value="4" selected>Midden (C4–C6)</option><option value="5">Hoge piano (C5–C7)</option></select>
+          <button type="button" id="btnSongRest">Rust</button>
+          <button type="button" id="btnSongUndo">Laatste wissen</button>
+        </div>
+        <div class="field">
+          <label for="songNotes">Noten</label>
+          <textarea id="songNotes" spellcheck="false" autocapitalize="off" style="font-family:var(--font-mono); min-height:90px;" placeholder="C5 D5 E5:2 R:.5 G5"></textarea>
+        </div>
+        <div id="songInfo" role="status" style="font-size:12px;"></div>
+        <div style="font-size:12px; color:var(--text-muted); line-height:1.5;">Zelf typen kan ook: <code>C5</code> = 1 tel, <code>C5:2</code> = 2 tellen, <code>F#5:.5</code> = halve tel, <code>R</code> = rust. Je kunt hier ook een RTTTL-ringtone plakken.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnSongDelete" class="danger hidden" style="margin-right:auto;">Verwijderen</button>
+        <button type="button" id="btnSongPlay">Beluister</button>
+        <button type="button" id="btnSongSave" class="primary">Opslaan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       G-CODE PREVIEW MODAL
+       ======================================================================= -->
+  <div id="gcodeModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong style="font-size:14px;">Marlin G-code</strong>
+        <button id="btnCloseModal">Sluiten</button>
+      </div>
+      <div class="modal-body"><pre id="gcodeText"></pre></div>
+      <div class="modal-footer">
+        <button id="btnModalCopy" class="primary">Kopieer G-code</button>
+        <button id="btnModalDownload">Download .gcode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       HANDSCHRIFT & TEKST STUDIO MODAL (ALL-IN-ONE INTEGRATIE)
+       ======================================================================= -->
+  <div id="hwStudioModal" class="modal-backdrop hidden">
+    <div class="modal-box studio-full">
+      <div class="modal-header" style="background:var(--bg-panel);">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="brand-icon" style="width:30px; height:30px; background:var(--accent);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+          </div>
+          <div>
+            <strong style="font-size:14px;">Tekst &amp; Eigen Handschrift Studio</strong>
+            <p style="font-size:12px; color:var(--text-muted);">Maak oefenvellen, scan je eigen handschrift en plaats teksten direct op je Marlin plotterbed</p>
+          </div>
+        </div>
+
+        <nav class="studio-tabs" id="hwStudioTabs">
+          <button type="button" data-hwtab="text" class="active">1. Tekst &amp; Handschrift naar Bed</button>
+          <button type="button" data-hwtab="sheet">2. Oefenvel Genereren</button>
+          <button type="button" data-hwtab="upload">3. Handschrift Scannen</button>
+        </nav>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="badge hd" id="badgeHwModalCount">Handschrift: 0 tekens</span>
+          <button type="button" id="btnCloseHwStudio" class="danger">Sluiten</button>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <!-- STUDIO LEFT COLUMN -->
+        <div class="panel" style="padding:12px;">
+
+          <!-- TAB 1 LEFT: TEKST NAAR BED -->
+          <div id="hwLeftText" style="display:flex; flex-direction:column; gap:11px;">
+            <div class="section-title">
+              <span>Tekst Invoer</span>
+              <div style="display:flex; gap:5px;">
+                <button type="button" id="hwBtnSample" style="padding:2px 7px; font-size:11.5px;">Voorbeeld</button>
+                <button type="button" id="hwBtnLongEssay" style="padding:2px 7px; font-size:11.5px;">Lange Tekst</button>
+              </div>
+            </div>
+
+            <textarea id="hwTxtInput" placeholder="Typ hier je tekst...">Hallo Plotter!
+Mijn Eigen Handschrift 123</textarea>
+
+            <div class="section-title">
+              <span>Lettertype &amp; Typografie</span>
+              <span id="hwFontCustomHint" style="color:#6ee7b7; text-transform:none; font-family:var(--font-mono); font-size:11.5px;"></span>
+            </div>
+
+            <div class="field">
+              <label>Lettertype</label>
+              <select id="hwTxtFont">
+                <option value="my_handwriting" selected>Mijn Handschrift (Custom)</option>
+                <option value="plotter_sans">Plotter Sans (Enkele lijn)</option>
+                <option value="plotter_narrow">Plotter Smal (Enkele lijn)</option>
+                <option value="plotter_mono">Plotter Mono (Enkele lijn)</option>
+                <option value="plotter_round">Plotter Rond / Script (Enkele lijn)</option>
+                <option value="arial">Omtrek &mdash; Arial</option>
+                <option value="times">Omtrek &mdash; Times New Roman</option>
+                <option value="georgia">Omtrek &mdash; Georgia</option>
+                <option value="courier">Omtrek &mdash; Courier New</option>
+                <option value="script">Omtrek &mdash; Script</option>
+                <option value="impact">Omtrek &mdash; Impact</option>
+              </select>
+            </div>
+
+            <div class="form-grid">
+              <button type="button" id="hwBtnBold"><strong style="font-size:13px;">B</strong> Vet</button>
+              <button type="button" id="hwBtnRot90">Roteer 90&deg;</button>
+            </div>
+
+            <div id="hwOutlineFillBox" class="subcard hidden">
+              <div class="field">
+                <label>Omtrek Opvulling</label>
+                <select id="hwOutlineFill">
+                  <option value="none">Geen (alleen omtrek)</option>
+                  <option value="horiz">Horizontale arcering</option>
+                  <option value="diag">Diagonale arcering 45&deg;</option>
+                  <option value="cross">Kruisarcering</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Arcering afstand <span class="val" id="hwHatchSpacingVal">0.8 mm</span></label>
+                <input type="range" id="hwHatchSpacing" min="0.4" max="3.0" step="0.1" value="0.8" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Lettergrootte <span class="val" id="hwFontSizeVal">6.5 mm</span></label>
+              <input type="range" id="hwFontSize" min="4" max="80" step="0.5" value="6.5" />
+            </div>
+            <div class="field">
+              <label>Letterafstand <span class="val" id="hwLetterSpacingVal">1.8 mm</span></label>
+              <input type="range" id="hwLetterSpacing" min="-2" max="12" step="0.2" value="1.8" />
+            </div>
+            <div class="field">
+              <label>Woordafstand <span class="val" id="hwWordSpacingVal">6.5 mm</span></label>
+              <input type="range" id="hwWordSpacing" min="2" max="25" step="0.5" value="6.5" />
+            </div>
+            <div class="field">
+              <label>Regelhoogte <span class="val" id="hwLineHeightVal">1.45&times;</span></label>
+              <input type="range" id="hwLineHeight" min="1.0" max="2.5" step="0.05" value="1.45" />
+            </div>
+            <div class="field">
+              <label>Cursief / Helling <span class="val" id="hwSlantVal">0&deg;</span></label>
+              <input type="range" id="hwTextSlant" min="-25" max="25" step="1" value="0" />
+            </div>
+
+            <div class="form-grid-3" id="hwAlignGroup">
+              <button type="button" data-align="left" class="active">Links</button>
+              <button type="button" data-align="center">Midden</button>
+              <button type="button" data-align="right">Rechts</button>
+            </div>
+
+            <!-- Gelinieerd papier & Pagina-splitter -->
+            <div class="subcard">
+              <div class="section-title" style="border:none; padding:0;">
+                <span>Gelinieerd Papier &amp; Lijn-uitlijning</span>
+                <span id="hwLinedBadgeHint" style="color:#6ee7b7; text-transform:none; font-family:var(--font-mono); font-size:11.5px;">8mm</span>
+              </div>
+              <div class="field">
+                <label>Lijntjespapier Voorinstelling</label>
+                <select id="hwLinedPreset">
+                  <option value="none">Geen (Vrij)</option>
+                  <option value="7mm">7 mm (College / Smal)</option>
+                  <option value="8mm" selected>8 mm (Standaard A4 Schrift)</option>
+                  <option value="10mm">10 mm (Breed gelinieerd)</option>
+                  <option value="custom">Aangepast</option>
+                </select>
+              </div>
+              <div id="hwLinedParamsWrap" style="display:flex; flex-direction:column; gap:9px; border-top:1px solid var(--border); padding-top:8px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <span style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:#93c5fd; letter-spacing:0.04em;">Lijn-uitlijning op echt papier (A4 / 8mm)</span>
+                  <button type="button" id="hwBtnToggleA4" style="padding:3px 7px; font-size:11.5px; background:var(--accent-soft); border-color:rgba(59,130,246,0.45); color:#93c5fd;" title="Wissel tussen je eigen bed en A4 (210x297 mm)">A4: 210&times;297 mm</button>
+                </div>
+
+                <div class="field">
+                  <label>Bovenmarge / 1e Lijn vanaf boven (mm)</label>
+                  <div style="display:grid; grid-template-columns:1fr auto auto auto auto; gap:4px; align-items:center;">
+                    <input type="number" id="hwLinedTopOffset" min="2" max="150" step="0.5" value="18" />
+                    <button type="button" class="nudge-btn" data-target="hwLinedTopOffset" data-delta="-1" style="padding:5px 6px; font-size:12px;">-1</button>
+                    <button type="button" class="nudge-btn" data-target="hwLinedTopOffset" data-delta="-0.5" style="padding:5px 6px; font-size:12px;">-0.5</button>
+                    <button type="button" class="nudge-btn" data-target="hwLinedTopOffset" data-delta="0.5" style="padding:5px 6px; font-size:12px;">+0.5</button>
+                    <button type="button" class="nudge-btn" data-target="hwLinedTopOffset" data-delta="1" style="padding:5px 6px; font-size:12px;">+1</button>
+                  </div>
+                  <small style="font-size:11.5px; color:var(--text-muted); line-height:1.3;">Verhoog om tekst omlaag te verplaatsen naar de 1e lijn; verlaag om tekst omhoog te zetten.</small>
+                </div>
+
+                <div class="field">
+                  <label>Fijne Y-verschuiving / Hoogte-correctie <span class="val" id="hwLinedYNudgeVal">-4.0 mm</span></label>
+                  <div style="display:grid; grid-template-columns:auto 1fr auto; gap:6px; align-items:center;">
+                    <button type="button" class="nudge-btn" data-target="hwLinedYNudge" data-delta="-0.2" style="padding:4px 8px; font-size:12px;" title="0.2 mm omlaag">-0.2</button>
+                    <input type="range" id="hwLinedYNudge" min="-50" max="50" step="0.2" value="-4" />
+                    <button type="button" class="nudge-btn" data-target="hwLinedYNudge" data-delta="0.2" style="padding:4px 8px; font-size:12px;" title="0.2 mm omhoog">+0.2</button>
+                  </div>
+                  <small style="font-size:11.5px; color:var(--text-muted); line-height:1.3;">Schuift alle regels direct omhoog (+) of omlaag (&minus;) in mm.</small>
+                </div>
+
+                <div class="field">
+                  <label>Fijne X-verschuiving (mm) <span class="val" id="hwLinedXNudgeVal">+6.0 mm</span></label>
+                  <div style="display:grid; grid-template-columns:auto 1fr auto; gap:6px; align-items:center;">
+                    <button type="button" class="nudge-btn" data-target="hwLinedXNudge" data-delta="-0.2" style="padding:4px 8px; font-size:12px;" title="0.2 mm naar links">-0.2</button>
+                    <input type="range" id="hwLinedXNudge" min="-50" max="50" step="0.2" value="6" />
+                    <button type="button" class="nudge-btn" data-target="hwLinedXNudge" data-delta="0.2" style="padding:4px 8px; font-size:12px;" title="0.2 mm naar rechts">+0.2</button>
+                  </div>
+                  <small style="font-size:11.5px; color:var(--text-muted); line-height:1.3;">Schuift alle regels direct naar links (&minus;) of rechts (+) in mm.</small>
+                </div>
+
+                <div class="field">
+                  <label>Exacte lijnafstand (mm)</label>
+                  <div style="display:grid; grid-template-columns:1fr auto auto; gap:4px; align-items:center;">
+                    <input type="number" id="hwLinedSpacing" min="3" max="30" step="0.05" value="8" />
+                    <button type="button" class="nudge-btn" data-target="hwLinedSpacing" data-delta="-0.1" style="padding:5px 7px; font-size:12px;">-0.1</button>
+                    <button type="button" class="nudge-btn" data-target="hwLinedSpacing" data-delta="0.1" style="padding:5px 7px; font-size:12px;">+0.1</button>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="field"><label>Linkermarge (mm)</label><input type="number" id="hwLinedLeftMargin" min="2" max="80" step="0.5" value="22" /></div>
+                  <div class="field"><label>Rechtermarge (mm)</label><input type="number" id="hwLinedRightMargin" min="2" max="80" step="0.5" value="12" /></div>
+                </div>
+
+                <label class="checkbox-row"><input type="checkbox" id="hwChkLockNotebook" checked /> Vergrendel basislijnen op papierlijnen</label>
+
+                <button type="button" id="hwBtnTestLineAlignGcode" class="success" style="width:100%; padding:7px; font-size:12px;" title="Download een snelle test G-code die een klein streepje zet op lijn 1 en lijn 10">
+                  Test 1e &amp; 10e lijn .gcode
+                </button>
+              </div>
+              <label class="checkbox-row"><input type="checkbox" id="hwChkWordWrap" checked /> Automatische regelafbreking (marges)</label>
+              <label class="checkbox-row"><input type="checkbox" id="hwChkAutoSplit" /> Lange tekst splitsen in pagina-delen</label>
+            </div>
+
+            <!-- Handschrift variatie & effecten -->
+            <div class="subcard">
+              <div class="section-title" style="border:none; padding:0;">
+                <span>Handschrift Variatie &amp; Effecten</span>
+                <button type="button" id="hwBtnRerollSeed" style="padding:2px 7px; font-size:11.5px;">Nieuwe variatie</button>
+              </div>
+              <div class="field">
+                <label>Natuurlijke variatie (formaat, hoogte, spatiëring) <span class="val" id="hwOrganicVal">40%</span></label>
+                <input type="range" id="hwOrganicVar" min="0" max="100" step="1" value="40" />
+              </div>
+              <div class="field">
+                <label>Vorm per letter (elke letter net anders) <span class="val" id="hwShapeVal">55%</span></label>
+                <input type="range" id="hwShapeVar" min="0" max="100" step="1" value="55" />
+              </div>
+              <div class="field">
+                <label>Pen-trilling / Jitter <span class="val" id="hwWobbleVal">12%</span></label>
+                <input type="range" id="hwStrokeWobble" min="0" max="100" step="1" value="12" />
+              </div>
+              <div class="field">
+                <label>Boog / Gebogen tekst <span class="val" id="hwArcVal">0%</span></label>
+                <input type="range" id="hwTextArc" min="-100" max="100" step="1" value="0" />
+              </div>
+              <div class="field">
+                <label>Rotatie <span class="val" id="hwRotVal">0&deg;</span></label>
+                <input type="range" id="hwTextRot" min="0" max="360" step="1" value="0" />
+              </div>
+              <div class="field">
+                <label>Kader / Rand</label>
+                <select id="hwFrameStyle">
+                  <option value="none">Geen</option>
+                  <option value="rect">Rechthoek</option>
+                  <option value="rounded">Afgeronde kader</option>
+                  <option value="double">Dubbele lijn</option>
+                </select>
+              </div>
+              <div class="field hidden" id="hwFramePadWrap">
+                <label>Kader marge <span class="val" id="hwFramePadVal">6 mm</span></label>
+                <input type="range" id="hwFramePad" min="2" max="25" step="1" value="6" />
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2 LEFT: OEFENVEL GENEREREN -->
+          <div id="hwLeftSheet" class="hidden" style="display:flex; flex-direction:column; gap:11px;">
+            <div class="section-title"><span>Oefenvel Samenstellen</span></div>
+
+            <div class="field">
+              <label>Voorinstelling</label>
+              <select id="hwSheetPreset">
+                <option value="custom">Aangepast (bewerk hieronder)</option>
+                <option value="compact">Compact Hoofdletters + Cijfers (A-Z, 0-9, 9&times;5)</option>
+                <option value="full" selected>Volledig Alfabet + Cijfers (A-Z, a-z, 0-9 + tekens, 10&times;7)</option>
+                <option value="lower">Kleine letters + Cijfers (a-z, 0-9, 9&times;5)</option>
+                <option value="dutch">Nederlands / Uitgebreid (+ &eacute;&euml;&iuml;&ouml;&uuml;, 10&times;8)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Tekens op het oefenvel <span class="val" id="hwSheetCharCount">70 tekens</span></label>
+              <textarea id="hwSheetCharsInput" class="mono" placeholder="Typ hier alle tekens die je wilt oefenen..."></textarea>
+            </div>
+
+            <div class="section-title">
+              <span>Raster Indeling</span>
+              <button type="button" id="hwBtnAutoGrid" style="padding:2px 7px; font-size:11.5px;">Auto Raster</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field"><label>Kolommen (4&ndash;14)</label><input type="number" id="hwSheetCols" min="4" max="14" value="10" /></div>
+              <div class="field"><label>Rijen</label><input type="number" id="hwSheetRows" min="1" max="16" value="7" /></div>
+              <div class="field"><label>Randmarge (mm)</label><input type="number" id="hwSheetMargin" min="4" max="35" step="1" value="12" /></div>
+              <div class="field"><label>Plotterbed (mm)</label><input type="text" id="hwSheetBedReadout" value="220 × 246" disabled /></div>
+            </div>
+
+            <div class="subcard">
+              <div class="section-title" style="border:none; padding:0;"><span>Oefenvel Opties</span></div>
+              <label class="checkbox-row"><input type="checkbox" id="hwChkBrackets" checked /> 4 Hoek L-uitlijningsmarkeringen</label>
+              <label class="checkbox-row"><input type="checkbox" id="hwChkCornerLabels" checked /> Kleine voorbeeldletters in hoek</label>
+              <label class="checkbox-row"><input type="checkbox" id="hwChkBaselineTicks" checked /> Subtiele schrijflijn-streepjes</label>
+              <label class="checkbox-row"><input type="checkbox" id="hwChkSerpentine" checked /> Doorlopende rasterlijnen (sneller plotten)</label>
+            </div>
+          </div>
+
+          <!-- TAB 3 LEFT: HANDSCHRIFT SCANNEN -->
+          <div id="hwLeftUpload" class="hidden" style="display:flex; flex-direction:column; gap:11px;">
+            <div class="section-title"><span>1. Foto van Ingevuld Vel Uploaden</span></div>
+
+            <div id="hwUploadDropZone" class="dropzone">
+              <input type="file" id="hwUploadFileInput" accept="image/*" class="hidden" />
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" style="margin:0 auto;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <p>Klik, sleep of plak (<span class="kbd">Ctrl+V</span>)</p>
+              <small>Foto van je geplotte &amp; ingevulde oefenvel</small>
+            </div>
+
+            <div class="subcard">
+              <div class="section-title" style="border:none; padding:0;">
+                <span>2. Raster Koppeling</span>
+                <span style="color:#6ee7b7; text-transform:none; font-size:11.5px;">Gesynchroniseerd</span>
+              </div>
+              <div class="field">
+                <label>Snelle Voorinstelling</label>
+                <select id="hwUploadPreset">
+                  <option value="custom">Aangepast</option>
+                  <option value="compact">Compact (A-Z, 0-9, 9&times;5)</option>
+                  <option value="full" selected>Volledig (A-Z, a-z, 0-9 + tekens, 10&times;7)</option>
+                  <option value="lower">Kleine letters (a-z, 0-9, 9&times;5)</option>
+                  <option value="dutch">Nederlands / Uitgebreid (10&times;8)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Tekens op het vel</label>
+                <textarea id="hwUploadCharsInput" class="mono" style="min-height:50px;"></textarea>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label>Kolommen</label><input type="number" id="hwUploadCols" min="4" max="14" value="10" /></div>
+                <div class="field"><label>Rijen</label><input type="number" id="hwUploadRows" min="1" max="16" value="7" /></div>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <div class="section-title" style="border:none; padding:0;"><span>3. Herkenning &amp; Masker</span></div>
+              <div class="field">
+                <label>Vector Modus</label>
+                <select id="hwExtVectorMode">
+                  <option value="centerline" selected>Enkele-lijn Hartlijn (Zhang-Suen)</option>
+                  <option value="outline">Scherpe Omtrek (Marching Squares)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Drempelwaarde <span class="val" id="hwExtThreshVal">175</span></label>
+                <input type="range" id="hwExtThresh" min="20" max="245" step="1" value="175" />
+              </div>
+              <button type="button" id="hwBtnOtsuThresh" style="width:100%;">Automatische Drempel (Otsu)</button>
+
+              <div class="field">
+                <label>Celrand Marge <span class="val" id="hwExtInsetVal">10%</span></label>
+                <input type="range" id="hwExtInset" min="4" max="28" step="1" value="10" />
+              </div>
+              <div class="field">
+                <label>Hoeklabel Masker <span class="val" id="hwExtMaskVal">25%</span></label>
+                <input type="range" id="hwExtMask" min="0" max="45" step="1" value="25" />
+              </div>
+              <div class="field">
+                <label>Vereenvoudiging <span class="val" id="hwExtSimplifyVal">0.22</span></label>
+                <input type="range" id="hwExtSimplify" min="0.05" max="0.80" step="0.05" value="0.22" />
+              </div>
+              <div class="field">
+                <label>Min. Lijnlengte <span class="val" id="hwExtMinLenVal">1.5 px</span></label>
+                <input type="range" id="hwExtMinLen" min="0.5" max="8.0" step="0.5" value="1.5" />
+              </div>
+
+              <label class="checkbox-row"><input type="checkbox" id="hwExtSmooth" checked /> Vloeiende lijnen (Chaikin smoothing)</label>
+              <label class="checkbox-row"><input type="checkbox" id="hwExtLocalNorm" checked /> Schaduw- &amp; belichtingscompensatie</label>
+              <label class="checkbox-row"><input type="checkbox" id="hwExtMorphClose" checked /> Onderbroken inktlijnen verbinden</label>
+              <label class="checkbox-row"><input type="checkbox" id="hwOvShowGrid" checked /> Toon raster &amp; labels</label>
+              <label class="checkbox-row"><input type="checkbox" id="hwOvShowMask" checked /> Toon live inktmasker</label>
+              <label class="checkbox-row"><input type="checkbox" id="hwOvShowVec" checked /> Toon ge&euml;xtraheerde lijnen</label>
+            </div>
+
+            <button type="button" id="hwBtnExtractAll" class="primary" style="width:100%; padding:11px; font-size:13px;">
+              Extraheer &amp; Opslaan in Mijn Handschrift
+            </button>
+          </div>
+        </div>
+
+        <!-- STUDIO CENTER COLUMN -->
+        <div class="center-panel">
+          <!-- VIEW A: MILLIMETER BED PREVIEW (TAB 1 & TAB 2) -->
+          <div id="hwCenterBedView" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="canvas-topbar">
+              <div class="legend">
+                <span class="legend-item"><span class="swatch-draw"></span> Plotlijnen voorbeeld</span>
+                <span style="font-size:12px; color:var(--text-muted);">Sleep het groene kader om te positioneren</span>
+              </div>
+              <div class="coords-readout" id="hwCoordsReadout">X: 0.0 mm &nbsp;|&nbsp; Y: 0.0 mm</div>
+            </div>
+
+            <div id="hwPartNavBar" class="part-nav-bar hidden">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" id="hwBtnPartPrev" style="padding:4px 9px;">&larr; Vorige</button>
+                <span id="hwPartStatusBadge" class="badge accent">Deel 1 van 1</span>
+                <button type="button" id="hwBtnPartNext" style="padding:4px 9px;">Volgende &rarr;</button>
+              </div>
+              <span id="hwPartLineRange" style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">Regels 1&ndash;1</span>
+            </div>
+
+            <div class="canvas-stage" id="hwCanvasStage">
+              <canvas id="hwPreviewCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- VIEW B: PHOTO PERSPECTIVE ALIGNMENT (TAB 3) -->
+          <div id="hwCenterUploadView" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="canvas-topbar">
+              <div class="legend">
+                <span class="badge hd">4-Hoeks Perspectief Uitlijning</span>
+                <span class="badge accent hidden" id="hwDetectedCountBadge">Herkend: 0 / 0 tekens</span>
+                <span style="font-size:12px; color:var(--text-muted);">Sleep de 4 groene hoeken op de 4 L-markeringen van je vel</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" id="hwBtnResetCorners">Reset 4 Hoeken</button>
+                <button type="button" id="hwBtnRotatePhoto">Roteer Foto 90&deg;</button>
+                <button type="button" id="hwBtnClearPhoto" class="danger">Wis Foto</button>
+              </div>
+            </div>
+
+            <div class="canvas-stage" id="hwUploadCanvasStage" style="min-height:420px;">
+              <div id="hwCenterEmptyDrop" class="center-dropzone">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.6">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <strong style="font-size:15px;">Sleep, Klik of Plak (Ctrl+V) een Foto van je Ingevulde Oefenvel</strong>
+                <p style="font-size:12px; color:var(--text-muted); max-width:440px;">
+                  Ook schuine telefoonfoto's werken prima: sleep de 4 groene hoekpunten op de 4 L-markeringen die door je plotter zijn getekend.
+                </p>
+                <button type="button" id="hwBtnLoadDemoSheet" class="success" style="margin-top:6px; padding:9px 14px;">
+                  Laad Demo Handschrift Vel
+                </button>
+              </div>
+              <canvas id="hwUploadPhotoCanvas" class="hidden" style="cursor:grab;"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDIO RIGHT COLUMN -->
+        <div class="panel studio-right" style="padding:12px;">
+
+          <!-- TAB 1 RIGHT: PLAATSEN OP BED & SVG -->
+          <div id="hwRightText" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="section-title"><span>Positie op Plotterbed</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Positie X (mm)</label><input type="number" id="hwPosX" value="35" step="0.5" /></div>
+              <div class="field"><label>Positie Y (mm)</label><input type="number" id="hwPosY" value="85" step="0.5" /></div>
+            </div>
+            <div class="form-grid">
+              <button type="button" id="hwBtnCenterBed">Centreren op bed</button>
+              <button type="button" id="hwBtnFitBed">Passend op bed</button>
+            </div>
+
+            <!-- Pen Hoogte & Verticale Positie (Omhoog / Omlaag) -->
+            <div class="subcard selected-card">
+              <div class="section-title" style="border:none; padding:0;">
+                <span>Pen Hoogte &amp; Positie (Omhoog / Omlaag)</span>
+                <button type="button" id="hwBtnResetYOffset" style="padding:2px 7px; font-size:11.5px;">Reset Y</button>
+              </div>
+
+              <div class="field">
+                <label>Verticale verschuiving (Y) <span class="val" id="hwYOffsetVal">0.0 mm</span></label>
+                <input type="range" id="hwYOffsetSlider" min="-50" max="50" step="0.5" value="0" />
+              </div>
+
+              <div class="form-grid-3">
+                <button type="button" id="hwBtnNudgeDown" title="Tekening 1 mm lager op het papier plaatsen">&darr; -1 mm</button>
+                <input type="number" id="hwYOffsetNum" min="-150" max="150" step="0.5" value="0" style="text-align:center;" title="Exacte verticale verschuiving in mm (negatief = omlaag, positief = omhoog)" />
+                <button type="button" id="hwBtnNudgeUp" title="Tekening 1 mm hoger op het papier plaatsen">&uarr; +1 mm</button>
+              </div>
+
+              <div class="form-grid" style="padding-top:4px; border-top:1px solid var(--border);">
+                <div class="field">
+                  <label>Pen omlaag (S) <span class="val" id="hwPenDownVal">65</span></label>
+                  <input type="range" id="hwPenDownSlider" min="0" max="180" step="1" value="65" />
+                  <input type="number" id="hwPenDownNum" min="0" max="180" step="1" value="65" />
+                </div>
+                <div class="field">
+                  <label>Pen omhoog (S) <span class="val" id="hwPenUpVal">95</span></label>
+                  <input type="range" id="hwPenUpSlider" min="0" max="180" step="1" value="95" />
+                  <input type="number" id="hwPenUpNum" min="0" max="180" step="1" value="95" />
+                </div>
+              </div>
+
+              <div style="font-size:12px; color:var(--text-muted); line-height:1.35;" id="hwServoSyncStatus">
+                Gesynchroniseerd met Marlin servo: omlaag S65 / omhoog S95
+              </div>
+
+              <div class="form-grid">
+                <button type="button" id="hwBtnCopyServoTest" title="Kopieer korte Marlin G-code om penhoogte direct te testen">Kopieer Pen-test</button>
+                <button type="button" id="hwBtnDownloadServoTest" title="Download een kleine pen-hoogte test .gcode">Download Test</button>
+              </div>
+            </div>
+
+            <div class="section-title"><span>Statistieken &amp; Acties</span></div>
+            <div class="stats-grid">
+              <div class="stat-item"><span>Aantal paden</span><strong id="hwStatPaths">0</strong></div>
+              <div class="stat-item"><span>Tekenafstand</span><strong id="hwStatDraw" class="accent">0 mm</strong></div>
+            </div>
+
+            <button type="button" id="hwBtnSendToMainBed" class="primary" style="width:100%; padding:11px; font-size:13px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span id="hwBtnSendLabel">Plaats op Plotterbed</span>
+            </button>
+
+            <button type="button" id="hwBtnSendAllPartsToBed" class="success hidden" style="width:100%; padding:9px;">
+              Plaats alle delen op bed
+            </button>
+
+            <div class="subcard">
+              <div class="section-title" style="border:none; padding:0;"><span>Optionele SVG Export</span></div>
+              <div class="field">
+                <label>SVG Modus</label>
+                <select id="hwExportMode">
+                  <option value="tight" selected>Strak uitgesneden (exacte tekstmaat)</option>
+                  <option value="bed">Volledig bed (behoudt X/Y positie)</option>
+                </select>
+              </div>
+              <button type="button" id="hwBtnDownloadSvg">Download als .SVG</button>
+            </div>
+          </div>
+
+          <!-- TAB 2 RIGHT: OEFENVEL ACTIES -->
+          <div id="hwRightSheet" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="section-title"><span>Oefenvel Informatie</span></div>
+            <div class="stats-grid">
+              <div class="stat-item"><span>Vakgrootte</span><strong id="hwSheetStatCell" class="good">18.6 &times; 26.6</strong></div>
+              <div class="stat-item"><span>Aantal tekens</span><strong id="hwSheetStatChars">70</strong></div>
+              <div class="stat-item"><span>Aantal paden</span><strong id="hwSheetStatPaths">0</strong></div>
+              <div class="stat-item"><span>Tekenafstand</span><strong id="hwSheetStatDraw" class="accent">0 mm</strong></div>
+            </div>
+
+            <button type="button" id="hwBtnSendSheetToBed" class="primary" style="width:100%; padding:11px; font-size:13px;">
+              Plaats oefenvel op bed (voor G-code)
+            </button>
+
+            <button type="button" id="hwBtnDownloadSheetSvg">
+              Download Oefenvel .SVG
+            </button>
+
+            <button type="button" id="hwBtnNextToUpload" class="success" style="width:100%; padding:9px;">
+              Volgende: Ingevuld vel scannen &rarr;
+            </button>
+
+            <div class="subcard selected-card">
+              <div class="section-title" style="border:none; padding:0;"><span>In 3 stappen je eigen handschrift</span></div>
+              <div class="step-list">
+                <div class="step-item"><div class="step-num">1</div><div>Klik op <strong>Plaats oefenvel op bed</strong> en plot het vel met je penplotter.</div></div>
+                <div class="step-item"><div class="step-num">2</div><div>Schrijf elke letter netjes in zijn vakje met een donkere pen (vermijd het hoeklabel).</div></div>
+                <div class="step-item"><div class="step-num">3</div><div>Open tab <strong>3. Handschrift Scannen</strong> om een foto om te zetten naar je eigen lettertype.</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3 RIGHT: MIJN HANDSCHRIFT BIBLIOTHEEK -->
+          <div id="hwRightUpload" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="section-title">
+                <span>Mijn Handschrift Bibliotheek</span>
+                <span style="font-size:11.5px; text-transform:none; color:var(--text-muted);">Klik teken om bij te werken</span>
+              </div>
+              <div class="glyph-lib-grid" id="hwGlyphLibGrid"></div>
+            </div>
+
+            <div class="subcard">
+              <div class="section-title" style="border:none; padding:0;"><span>Test Mijn Handschrift</span></div>
+              <input type="text" id="hwTestInput" value="Hallo 123" placeholder="Typ om te testen..." />
+              <canvas id="hwTestCanvas" style="width:100%; height:64px; background:#ffffff; border-radius:6px; border:1px solid var(--border);"></canvas>
+            </div>
+
+            <div class="subcard">
+              <div class="section-title" style="border:none; padding:0;"><span>Lettertype Opslaan / Back-up</span></div>
+              <div class="form-grid">
+                <button type="button" id="hwBtnExportJson">Exporteer .JSON</button>
+                <button type="button" id="hwBtnImportJson">Importeer .JSON</button>
+              </div>
+              <input type="file" id="hwJsonFileInput" accept=".json,application/json" class="hidden" />
+              <button type="button" id="hwBtnClearFont" class="danger">Wis Mijn Handschrift</button>
+            </div>
+
+            <button type="button" id="hwBtnUseFontInText" class="primary" style="width:100%; padding:10px;">
+              Gebruik in Tekst naar Bed &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       SINGLE-LETTER TOUCH-UP / TEKENPAD MODAL
+       ======================================================================= -->
+  <div id="hwTouchUpModal" class="modal-backdrop top-layer hidden">
+    <div class="modal-box compact">
+      <div class="modal-header">
+        <strong style="font-size:14px;" id="hwTouchUpTitle">Teken bijwerken: "A"</strong>
+        <button type="button" id="hwBtnCloseTouchUp">Sluiten</button>
+      </div>
+      <div class="modal-body pad-body">
+        <canvas id="hwTouchUpCanvas" width="360" height="360" style="width:360px; height:360px; cursor:crosshair; border:1px solid var(--border); border-radius:8px;"></canvas>
+        <div style="display:flex; gap:8px; width:100%; justify-content:space-between;">
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="hwBtnPadUndo">Ongedaan</button>
+            <button type="button" id="hwBtnPadClear" class="danger">Wissen</button>
+          </div>
+          <button type="button" id="hwBtnPadSave" class="primary">Teken opslaan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       GENERATIEVE KUNST STUDIO MODAL
+       ======================================================================= -->
+  <div id="artStudioModal" class="modal-backdrop hidden">
+    <div class="modal-box studio-full">
+      <div class="modal-header" style="background:var(--bg-panel);">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="brand-icon" style="width:30px; height:30px; background:var(--accent);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c4.97 0 9 3.58 9 8 0 2.76-2.24 4-4 4h-1.5a1.5 1.5 0 0 0-1.06 2.56A1.5 1.5 0 0 1 13.5 20H12c-4.97 0-9-4.03-9-9s4.03-8 9-8z"/></svg>
+          </div>
+          <div>
+            <strong style="font-size:14px;">Generatieve Kunst Studio</strong>
+            <p style="font-size:12px; color:var(--text-muted);">Kies een generator, speel met de schuiven en seeds, en plaats het kunstwerk direct op je plotterbed</p>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="badge" id="artGenTimeBadge" style="border-color:rgba(168,85,247,0.45); color:#e9d5ff;">&mdash;</span>
+          <button type="button" id="btnCloseArtStudio" class="danger">Sluiten</button>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <!-- LEFT: generator + parameters -->
+        <div class="panel" style="padding:12px;">
+          <div class="section-title"><span>Generator</span></div>
+          <div class="art-gen-grid" id="artGenGrid"></div>
+          <div class="art-desc" id="artGenDesc"></div>
+
+          <div class="section-title">
+            <span>Parameters</span>
+            <div style="display:flex; gap:5px;">
+              <button type="button" id="artBtnRandomize" style="padding:2px 7px; font-size:11.5px;" title="Kies willekeurige (maar plotbare) instellingen">Verras me</button>
+              <button type="button" id="artBtnDefaults" style="padding:2px 7px; font-size:11.5px;">Standaard</button>
+            </div>
+          </div>
+          <div id="artParams" style="display:flex; flex-direction:column; gap:9px;"></div>
+
+          <div class="subcard" style="gap:7px;">
+            <div class="section-title" style="border:none; padding:0;"><span>Seed (toeval)</span><span style="font-size:11.5px; text-transform:none; color:var(--text-muted);">Toets <span class="kbd">N</span> = nieuw</span></div>
+            <div class="seed-row">
+              <button type="button" id="artBtnSeedPrev" title="Vorige seed">&lsaquo;</button>
+              <input type="number" id="artSeed" min="0" max="999999" step="1" value="1234" style="text-align:center;" />
+              <button type="button" id="artBtnSeedNext" title="Volgende seed">&rsaquo;</button>
+              <button type="button" id="artBtnNewSeed" class="primary" title="Nieuwe willekeurige seed">Nieuw</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTER: preview + variations -->
+        <div class="center-panel">
+          <div class="canvas-topbar">
+            <div class="legend">
+              <span class="legend-item"><span class="swatch-draw"></span> Plotlijnen voorbeeld</span>
+              <span style="font-size:12px; color:var(--text-muted);">Sleep het paarse kader om te verplaatsen</span>
+            </div>
+            <div class="coords-readout" id="artCoordsReadout">X: 0.0 mm &nbsp;|&nbsp; Y: 0.0 mm</div>
+          </div>
+          <div class="canvas-stage" id="artCanvasStage">
+            <canvas id="artPreviewCanvas"></canvas>
+          </div>
+          <div class="subcard" style="gap:8px;">
+            <div class="section-title" style="border:none; padding:0;">
+              <span>Variaties &mdash; klik om over te nemen</span>
+              <button type="button" id="artBtnVariations" style="padding:2px 8px; font-size:11.5px;">Nieuwe variaties</button>
+            </div>
+            <div class="art-thumb-grid" id="artThumbGrid"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: placement, finishing, stats, actions -->
+        <div class="panel studio-right" style="padding:12px;">
+          <div class="section-title"><span>Kunstvlak op Plotterbed</span></div>
+          <div class="form-grid">
+            <div class="field"><label>Breedte (mm)</label><input type="number" id="artW" min="10" max="600" step="1" value="180" /></div>
+            <div class="field"><label>Hoogte (mm)</label><input type="number" id="artH" min="10" max="600" step="1" value="180" /></div>
+            <div class="field"><label>Positie X (mm)</label><input type="number" id="artX" step="0.5" value="15" /></div>
+            <div class="field"><label>Positie Y (mm)</label><input type="number" id="artY" step="0.5" value="15" /></div>
+          </div>
+          <div class="form-grid-3">
+            <button type="button" id="artBtnCenter">Centreren</button>
+            <button type="button" id="artBtnFill" title="Vul het bed met 15 mm marge">Vul bed</button>
+            <button type="button" id="artBtnSquare" title="Maak het vlak vierkant (kleinste zijde)">Vierkant</button>
+          </div>
+
+          <div class="subcard">
+            <div class="section-title" style="border:none; padding:0;"><span>Afwerking</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Vorm / masker</label>
+                <select id="artMask">
+                  <option value="rect" selected>Rechthoek</option>
+                  <option value="circle">Cirkel</option>
+                  <option value="none">Niet bijsnijden</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Kader</label>
+                <select id="artFrame">
+                  <option value="none" selected>Geen</option>
+                  <option value="single">Enkele rand</option>
+                  <option value="double">Dubbele rand</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Rotatie <span class="val" id="artRotationVal">0&deg;</span></label>
+              <input type="range" id="artRotation" min="0" max="359" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label>Vereenvoudiging <span class="val" id="artSimplifyVal">0.03 mm</span></label>
+              <input type="range" id="artSimplify" min="0" max="0.3" step="0.01" value="0.03" />
+            </div>
+            <label class="checkbox-row"><input type="checkbox" id="artJoin" checked /> Aansluitende lijnen samenvoegen (minder pen-liften)</label>
+          </div>
+
+          <div class="section-title"><span>Statistieken</span></div>
+          <div class="stats-grid">
+            <div class="stat-item"><span>Aantal paden</span><strong id="artStatPaths">0</strong></div>
+            <div class="stat-item"><span>Geschatte tijd</span><strong id="artStatTime" class="accent">0:00</strong></div>
+            <div class="stat-item"><span>Tekenafstand</span><strong id="artStatDraw">0 m</strong></div>
+            <div class="stat-item"><span>Travel-afstand</span><strong id="artStatTravel" class="warn">0 m</strong></div>
+          </div>
+          <div id="artStatWarn" class="art-desc hidden" style="color:#fdba74;"></div>
+
+          <button type="button" id="artBtnPlace" class="primary" style="width:100%; padding:11px; font-size:13px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Plaats op Plotterbed
+          </button>
+          <button type="button" id="artBtnAdd" class="success" style="width:100%; padding:9px;" title="Voeg toe aan het bed en blijf in de studio, bijv. om lagen te stapelen">
+            Toevoegen &amp; doorgaan (lagen)
+          </button>
+          <button type="button" id="artBtnSvg">Download als .SVG</button>
+          <div class="art-desc">Tip: met <strong>Toevoegen &amp; doorgaan</strong> kun je meerdere generatoren op elkaar stapelen, bijvoorbeeld een stroomveld met een cirkelkader, of een tweede laag in een andere penkleur.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="svgMeasureBox" style="position:fixed; left:-9999px; top:-9999px; width:1000px; height:1000px; opacity:0; pointer-events:none;"></div>
+
+  <!-- Languages: add your own file here -->
+  <script src="js/i18n.js"></script>
+  <script src="lang/en.js"></script>
+  <script src="lang/de.js"></script>
+  <script src="lang/fr.js"></script>
+  <script src="lang/es.js"></script>
+  <!-- Default settings for your plotter -->
+  <script src="config.js"></script>
+  <!-- The app: the order matters -->
+  <script src="js/constants.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/geometry.js"></script>
+  <script src="js/bed.js"></script>
+  <script src="js/folders.js"></script>
+  <script src="js/tracing.js"></script>
+  <script src="js/gcode.js"></script>
+  <script src="js/handwriting.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/start.js"></script>
+</body>
+</html>
